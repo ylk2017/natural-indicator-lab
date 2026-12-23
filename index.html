@@ -1,0 +1,3272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>F.2 Science Pre-ESR Lab — Natural Acid–Alkali Indicators</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Noto Sans TC", sans-serif; }
+    .touch-btn { min-height: 44px; min-width: 44px; transition: all 0.16s ease; }
+    .touch-btn:active { transform: scale(0.97); }
+    .step-pill { transition: all 0.2s ease; }
+    .drag-chip { cursor: grab; user-select: none; touch-action: manipulation; }
+    .drag-chip:active { cursor: grabbing; transform: scale(0.97); }
+    .drop-slot { min-height: 44px; transition: all 0.16s ease; }
+    .drop-slot.drag-over { border-color: #6366f1 !important; background-color: #eef2ff !important; transform: scale(1.02); }
+    .slot-pulse { animation: slotPulse 1.3s ease-in-out infinite; }
+    @keyframes slotPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.35); border-color: #6366f1; }
+      50% { box-shadow: 0 0 0 6px rgba(99, 102, 241, 0); border-color: #4f46e5; }
+    }
+    .pulse-ring { animation: pulseRing 2s infinite; }
+    @keyframes pulseRing {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+    }
+    /* Rich active swatches for selected observation buttons & badges */
+    .swatch-red { background: linear-gradient(135deg, #ef4444, #ec4899); color: #fff; }
+    .swatch-green { background: linear-gradient(135deg, #10b981, #0d9488); color: #fff; }
+    .swatch-none { background: linear-gradient(135deg, #64748b, #475569); color: #fff; }
+    .swatch-orig-X { background: linear-gradient(135deg, #9333ea, #7e22ce); color: #fff; }
+    .swatch-orig-Y { background: linear-gradient(135deg, #4f46e5, #3730a3); color: #fff; }
+    .swatch-orig-Z { background: linear-gradient(135deg, #f97316, #ea580c); color: #fff; }
+
+    /* Liquid droplet colour icons (immediately readable without English fluency) */
+    .drop-orb {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      flex-shrink: 0;
+      position: relative;
+      box-shadow: inset -2px -3px 5px rgba(0, 0, 0, 0.22), inset 2px 2px 4px rgba(255, 255, 255, 0.55), 0 1px 3px rgba(15, 23, 42, 0.2);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+    }
+    .orb-red { background: linear-gradient(135deg, #ff6b81 0%, #ef4444 48%, #db2777 100%); }
+    .orb-green { background: linear-gradient(135deg, #34d399 0%, #10b981 48%, #0284c7 100%); }
+    .orb-purple { background: linear-gradient(135deg, #c084fc 0%, #9333ea 55%, #6b21a8 100%); }
+    .orb-indigo { background: linear-gradient(135deg, #818cf8 0%, #4f46e5 55%, #312e81 100%); }
+    .orb-orange { background: linear-gradient(135deg, #fdba74 0%, #f97316 55%, #c2410c 100%); }
+    .orb-yellow { background: linear-gradient(135deg, #fef08a 0%, #eab308 55%, #ca8a04 100%); }
+    .orb-clear { background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%); border-color: #94a3b8; }
+    .orb-slate-gray { background: linear-gradient(135deg, #cbd5e1 0%, #64748b 100%); }
+
+    /* Spot-plate lab well preview */
+    .spot-well {
+      width: 44px;
+      height: 44px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.16);
+    }
+    .spot-well-filled {
+      border: 3px solid #ffffff;
+      box-shadow: inset -3px -4px 8px rgba(0, 0, 0, 0.24), inset 3px 3px 6px rgba(255, 255, 255, 0.5), 0 3px 8px rgba(15, 23, 42, 0.18);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- ==================== TOP NAVIGATION BAR ==================== -->
+  <header class="sticky top-0 z-40 bg-slate-900 text-white shadow-lg border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-teal-500 flex items-center justify-center text-lg shadow-inner">🥬</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-extrabold tracking-tight leading-tight"
+              data-en="F.2 Science Lab: Natural Indicators"
+              data-bi="F.2 Science Lab: Natural Indicators｜中二科學：天然酸鹼指示劑">
+            F.2 Science Lab: Natural Indicators
+          </h1>
+          <p class="text-[11px] text-slate-300 leading-tight"
+             data-en="Pre-ESR Practice · 🥬 Red Cabbage · 🫐 Blueberry Skin · 🥕 Carrot"
+             data-bi="Pre-ESR Practice · 🥬 Red Cabbage · 🫐 Blueberry Skin · 🥕 Carrot｜外評前熱身：紫椰菜、藍莓皮與紅蘿蔔">
+            Pre-ESR Practice · 🥬 Red Cabbage · 🫐 Blueberry Skin · 🥕 Carrot
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center flex-wrap gap-2">
+        <!-- Cloud Sync Status Pill -->
+        <button id="syncStatusBtn" onclick="openDiagModal()" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-slate-800 border border-slate-700 text-xs font-semibold hover:bg-slate-700">
+          <span id="syncDot" class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+          <span id="syncLabel">Connecting...</span>
+        </button>
+
+        <!-- Student Identity Switcher -->
+        <button id="studentBadgeBtn" onclick="openLoginModal()" class="hidden px-2.5 py-1.5 rounded-full bg-indigo-600/90 hover:bg-indigo-500 text-xs font-bold flex items-center gap-1">
+          <span>👤</span>
+          <span id="studentBadgeText">2A · G1 · #01</span>
+        </button>
+
+        <!-- Floating AI Coach Trigger (Visible when unlocked by Teacher) -->
+        <button id="topAiBtn" onclick="openAiDrawer()" class="hidden touch-btn px-3 py-1.5 rounded-full bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold flex items-center gap-1 shadow">
+          <span>🤖</span>
+          <span data-en="AI Coach" data-bi="AI Coach｜AI 導師">AI Coach</span>
+        </button>
+
+        <!-- Strict EN / Bilingual Toggle -->
+        <button id="langToggleBtn" onclick="toggleLanguage()" class="touch-btn px-3 py-1.5 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-bold">
+          🌐 EN Only
+        </button>
+
+        <!-- Teacher Panel Button -->
+        <button id="teacherPanelBtn" onclick="openTeacherAuth()" class="touch-btn px-3 py-1.5 rounded-full bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">
+          🔐 <span data-en="Teacher" data-bi="Teacher｜教師">Teacher</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== TEACHER FOCUS PROMPT BANNER ==================== -->
+  <div id="focusPromptBanner" class="hidden bg-amber-50 border-b-2 border-amber-300 px-4 py-2.5">
+    <div class="max-w-7xl mx-auto flex items-center gap-2.5 text-amber-950">
+      <span class="text-lg">📢</span>
+      <span id="focusPromptText" class="text-sm font-bold"></span>
+    </div>
+  </div>
+
+  <!-- ==================== HANDS-ON LAB PAUSE OVERLAY (STUDENT ONLY) ==================== -->
+  <div id="pauseOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-6 text-center text-white">
+    <div class="max-w-md bg-slate-900 border border-slate-700 rounded-3xl p-8 shadow-2xl">
+      <div class="text-6xl mb-4">🧪</div>
+      <h2 class="text-2xl font-extrabold mb-2"
+          data-en="Hands-On Lab Time!"
+          data-bi="Hands-On Lab Time!｜動手做實驗時間！">Hands-On Lab Time!</h2>
+      <p class="text-slate-300 text-sm leading-relaxed mb-5"
+         data-en="Put your iPad face down, wear your safety goggles, and test the plant extracts carefully on your bench. Your screen will unlock soon!"
+         data-bi="Put your iPad face down, wear your safety goggles, and test the plant extracts carefully on your bench.｜請先放下 iPad、戴好護目鏡，專心在實驗桌上測試植物汁液。老師稍後將解鎖畫面！">
+        Put your iPad face down, wear your safety goggles, and test the plant extracts carefully on your bench. Your screen will unlock soon!
+      </p>
+      <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-bold">
+        <span>⏸️</span>
+        <span data-en="Paused by Teacher" data-bi="Paused by Teacher｜老師暫停中">Paused by Teacher</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-5 py-4 sm:py-6">
+
+    <!-- ==================== STUDENT PANEL ==================== -->
+    <section id="studentPanel" class="space-y-5">
+
+      <!-- Core Inquiry Question Banner + Visual Bench Legend -->
+      <div class="bg-gradient-to-r from-purple-700 via-indigo-700 to-teal-700 rounded-2xl p-4 sm:p-5 text-white shadow-md space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-extrabold uppercase tracking-wider"
+                data-en="🔍 Core Inquiry Question"
+                data-bi="🔍 Core Inquiry Question｜核心探究問題">🔍 Core Inquiry Question</span>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-black/20 text-xs text-purple-100 font-bold"
+                data-en="🧪 Acid &amp; 🫧 Alkali Only"
+                data-bi="🧪 Acid &amp; 🫧 Alkali Only｜只測試酸與鹼">🧪 Acid &amp; 🫧 Alkali Only</span>
+        </div>
+
+        <h2 class="text-lg sm:text-xl font-extrabold leading-snug"
+            data-en="Can ANY colourful plant extract be used as a natural acid–alkali indicator?"
+            data-bi="Can ANY colourful plant extract be used as a natural acid–alkali indicator?｜是不是所有有顏色的植物汁液，都可以用作天然酸鹼指示劑？">
+          Can ANY colourful plant extract be used as a natural acid–alkali indicator?
+        </h2>
+
+        <!-- Visual 3-Extract Bench Strip (Instant Colour Recognition) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+          <div class="flex items-center gap-2.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-2">
+            <span class="drop-orb orb-purple w-7 h-7"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate" data-en="🥬 Red Cabbage (X)" data-bi="🥬 Red Cabbage (X)｜紫椰菜汁">🥬 Red Cabbage (X)</div>
+              <div class="text-[11px] text-purple-100 font-semibold" data-en="Start colour: Purple" data-bi="Start: Purple｜原色：紫色">Start colour: Purple</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-2">
+            <span class="drop-orb orb-indigo w-7 h-7"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate" data-en="🫐 Blueberry Skin (Y)" data-bi="🫐 Blueberry Skin (Y)｜藍莓皮汁">🫐 Blueberry Skin (Y)</div>
+              <div class="text-[11px] text-indigo-100 font-semibold" data-en="Start colour: Purple-Blue" data-bi="Start: Purple-Blue｜原色：紫藍色">Start colour: Purple-Blue</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 px-3 py-2">
+            <span class="drop-orb orb-orange w-7 h-7"></span>
+            <div class="min-w-0">
+              <div class="text-xs font-extrabold truncate" data-en="🥕 Carrot (Z)" data-bi="🥕 Carrot (Z)｜紅蘿蔔汁">🥕 Carrot (Z)</div>
+              <div class="text-[11px] text-orange-100 font-semibold" data-en="Start colour: Orange" data-bi="Start: Orange｜原色：橙色">Start colour: Orange</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Step Progress Navigation Bar -->
+      <nav id="studentStepNav" class="grid grid-cols-2 sm:grid-cols-5 gap-2">
+        <button id="navStep1" onclick="switchStudentStep(1)" class="step-pill touch-btn rounded-xl px-3 py-2.5 text-left border-2 border-indigo-600 bg-indigo-600 text-white shadow-sm">
+          <div class="text-[11px] font-bold opacity-90 flex items-center justify-between">
+            <span>Step 1</span>
+            <span id="doneIcon1"></span>
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold truncate" data-en="🧪 R1: Acid" data-bi="🧪 R1: Acid｜第一輪：測酸">🧪 R1: Acid</div>
+        </button>
+        <button id="navStep2" onclick="switchStudentStep(2)" class="step-pill touch-btn rounded-xl px-3 py-2.5 text-left border-2 border-slate-200 bg-white text-slate-600">
+          <div class="text-[11px] font-bold flex items-center justify-between"><span>Step 2</span><span id="lockIcon2">🔒</span></div>
+          <div class="text-xs sm:text-sm font-extrabold truncate" data-en="💬 Peer Wall" data-bi="💬 Peer Wall｜同儕互評牆">💬 Peer Wall</div>
+        </button>
+        <button id="navStep3" onclick="switchStudentStep(3)" class="step-pill touch-btn rounded-xl px-3 py-2.5 text-left border-2 border-slate-200 bg-white text-slate-600">
+          <div class="text-[11px] font-bold flex items-center justify-between"><span>Step 3</span><span id="lockIcon3">🔒</span></div>
+          <div class="text-xs sm:text-sm font-extrabold truncate" data-en="🫧 R2: Alkali" data-bi="🫧 R2: Alkali｜第二輪：測鹼">🫧 R2: Alkali</div>
+        </button>
+        <button id="navStep4" onclick="switchStudentStep(4)" class="step-pill touch-btn rounded-xl px-3 py-2.5 text-left border-2 border-slate-200 bg-white text-slate-600">
+          <div class="text-[11px] font-bold flex items-center justify-between"><span>Step 4</span><span id="lockIcon4">🔒</span></div>
+          <div class="text-xs sm:text-sm font-extrabold truncate" data-en="🎯 5-Min Quiz" data-bi="🎯 5-Min Quiz｜5分鐘小測">🎯 5-Min Quiz</div>
+        </button>
+        <button id="navStep5" onclick="switchStudentStep(5)" class="step-pill touch-btn col-span-2 sm:col-span-1 rounded-xl px-3 py-2.5 text-left border-2 border-slate-200 bg-white text-slate-600">
+          <div class="text-[11px] font-bold flex items-center justify-between"><span>Step 5</span><span id="lockIcon5">🔒</span></div>
+          <div class="text-xs sm:text-sm font-extrabold truncate" data-en="🗺️ Flowchart" data-bi="🗺️ Flowchart｜延伸流程圖">🗺️ Flowchart</div>
+        </button>
+      </nav>
+
+      <!-- ==================== STEP 1: ROUND 1 (TEST WITH ACID ONLY) ==================== -->
+      <div id="stepView1" class="space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold mb-1"
+                    data-en="Trial 1 Discovery · 🧪 Acid Test Only"
+                    data-bi="Trial 1 Discovery · 🧪 Acid Test Only｜第一輪探索：只用酸測試">Trial 1 Discovery · 🧪 Acid Test Only</span>
+              <h3 class="text-lg font-extrabold text-slate-900"
+                  data-en="Step 1: Add each plant extract to 🧪 ACID only"
+                  data-bi="Step 1: Add each plant extract to 🧪 ACID only｜步驟一：只把各植物汁液加入酸中">
+                Step 1: Add each plant extract to 🧪 ACID only
+              </h3>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900"
+                 data-en="💡 Every observation is valuable scientific evidence!"
+                 data-bi="💡 Every observation is valuable scientific evidence!｜每個觀察都是寶貴的科學證據！">
+              💡 Every observation is valuable scientific evidence!
+            </div>
+          </div>
+
+          <!-- Visual Mini-Steps & Icon Guide Bar (Helps weak readers follow the exact flow) -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 mb-4 space-y-2.5">
+            <div id="r1ProgressBar" class="flex flex-wrap items-center gap-2 text-xs font-extrabold"></div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200/80 text-[11px] font-bold text-slate-600">
+              <span class="text-slate-500 uppercase tracking-wide" data-en="Icon Guide:" data-bi="Icon Guide｜圖示指南：">Icon Guide:</span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white border border-rose-200 text-rose-800">
+                <span class="drop-orb orb-red w-3.5 h-3.5"></span>
+                <span data-en="Red / Pink" data-bi="Red / Pink｜紅／粉紅">Red / Pink</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-800">
+                <span class="drop-orb orb-green w-3.5 h-3.5"></span>
+                <span data-en="Green / Blue-Green" data-bi="Green / Blue-Green｜綠／藍綠">Green / Blue-Green</span>
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white border border-slate-300 text-slate-700">
+                <span class="inline-flex items-center justify-center w-4 h-4 rounded-full bg-slate-200 text-[10px] font-black">=</span>
+                <span data-en="No Change" data-bi="No Change｜沒變色">No Change</span>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-emerald-200 text-emerald-800">
+                ✅ <span data-en="Good" data-bi="Good｜好">Good</span>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-rose-200 text-rose-800">
+                ❌ <span data-en="Not Good" data-bi="Not Good｜不好">Not Good</span>
+              </span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white border border-amber-200 text-amber-800">
+                ❓ <span data-en="Not Sure Yet" data-bi="Not Sure｜未確定">Not Sure Yet</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Round 1 Extract Cards -->
+          <div id="round1Matrix" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5"></div>
+
+          <!-- Round 1 Uniform 3-Sentence Drag & Drop Builder -->
+          <div class="rounded-2xl bg-indigo-50/70 border-2 border-indigo-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-indigo-950"
+                    data-en="③ 🧩 Build Your Round 1 Conclusion (Tap or Drag Chips)"
+                    data-bi="③ 🧩 Build Your Round 1 Conclusion (Tap or Drag Chips)｜步驟三：點選或拖放詞卡，完成第一輪推論句">
+                  ③ 🧩 Build Your Round 1 Conclusion (Tap or Drag Chips)
+                </h4>
+                <p class="text-xs text-indigo-800"
+                   data-en="1️⃣ Tap a chip below → 2️⃣ Tap a dashed box to fill it! (Tap a filled box to clear.)"
+                   data-bi="1️⃣ Tap a chip below → 2️⃣ Tap a dashed box to fill it!｜1️⃣ 先點選下方詞卡 → 2️⃣ 再點選虛線空格！（點選已填空格可清除）">
+                  1️⃣ Tap a chip below → 2️⃣ Tap a dashed box to fill it! (Tap a filled box to clear.)
+                </p>
+              </div>
+              <button onclick="resetR1SentenceBuilder()" class="px-3 py-1.5 rounded-lg bg-white border border-indigo-200 text-xs font-bold text-indigo-700 hover:bg-indigo-100">
+                ↺ <span data-en="Reset Sentences" data-bi="Reset Sentences｜重設句子">Reset Sentences</span>
+              </button>
+            </div>
+
+            <div id="r1ChipBank" class="flex flex-wrap gap-2 p-3 rounded-xl bg-white border border-indigo-100"></div>
+            <div id="r1ActiveHint" class="hidden rounded-xl bg-indigo-600 text-white px-3 py-2 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm"></div>
+            <div id="r1SentenceRows" class="space-y-2.5"></div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div id="r1SubmitStatus" class="text-xs font-bold text-slate-500"></div>
+            <button onclick="submitRound1()" class="touch-btn px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md flex items-center gap-2">
+              <span>🚀</span>
+              <span data-en="Submit Round 1 to Class Wall" data-bi="Submit Round 1 to Class Wall｜提交第一輪結果至同儕牆">Submit Round 1 to Class Wall</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== STEP 2: PEER REVIEW WALL ==================== -->
+      <div id="stepView2" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 text-xs font-extrabold mb-1"
+                    data-en="Culture of Embracing Mistakes · 💬 Peer Review"
+                    data-bi="Culture of Embracing Mistakes · 💬 Peer Review｜容錯文化：同儕互評牆">Culture of Embracing Mistakes · 💬 Peer Review</span>
+              <h3 class="text-lg font-extrabold text-slate-900"
+                  data-en="Step 2: Compare Class Results &amp; Check Evidence"
+                  data-bi="Step 2: Compare Class Results &amp; Check Evidence｜步驟二：比較各組結果及核對證據">
+                Step 2: Compare Class Results &amp; Check Evidence
+              </h3>
+            </div>
+            <div class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-xl">
+              <span data-en="Submitted:" data-bi="Submitted｜已提交：">Submitted:</span>
+              <span id="peerSubmittedCount" class="text-indigo-700">0/9</span>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-sky-50 border border-sky-200 px-3.5 py-2.5 mb-4 text-xs sm:text-sm font-semibold text-sky-950 flex flex-wrap items-center gap-2">
+            <span>👀</span>
+            <span data-en="Look at each group's colour dots &amp; conclusion. Does their conclusion match their Acid test? Tap ✅ Matches or ⚠️ Doesn't Match!"
+                  data-bi="Look at each group's colour dots &amp; conclusion. Does their conclusion match their Acid test?｜看看各組的顏色圓點與結論是否吻合。點選「✅ 吻合」或「⚠️ 不吻合」，並留下友善建議！">
+              Look at each group's colour dots &amp; conclusion. Does their conclusion match their Acid test? Tap ✅ Matches or ⚠️ Doesn't Match!
+            </span>
+          </div>
+
+          <div id="peerWallGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+      </div>
+
+      <!-- ==================== STEP 3: ROUND 2 (TEST WITH ALKALI & VISIBLE GROWTH) ==================== -->
+      <div id="stepView3" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold mb-1"
+                    data-en="Visible Growth · 🫧 Round 2 Alkali Test"
+                    data-bi="Visible Growth · 🫧 Round 2 Alkali Test｜看得見的成長：第二輪鹼測試">Visible Growth · 🫧 Round 2 Alkali Test</span>
+              <h3 class="text-lg font-extrabold text-slate-900"
+                  data-en="Step 3: Now Test All 3 Plant Extracts with 🫧 ALKALI"
+                  data-bi="Step 3: Now Test All 3 Plant Extracts with 🫧 ALKALI｜步驟三：現用鹼測試三種植物汁液">
+                Step 3: Now Test All 3 Plant Extracts with 🫧 ALKALI
+              </h3>
+            </div>
+          </div>
+
+          <!-- Round 2 Progress Checklist Strip -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3 mb-4">
+            <div id="r2ProgressBar" class="flex flex-wrap items-center gap-2 text-xs font-extrabold"></div>
+          </div>
+
+          <!-- Flexible Confirm vs Revise Growth Mode Toggle -->
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 mb-4">
+            <div class="text-xs font-extrabold text-slate-700 mb-2"
+                 data-en="① 🪞 After reading the Peer Wall, how is your Round 1 (Acid) work?"
+                 data-bi="① 🪞 After reading the Peer Wall, how is your Round 1 (Acid) work?｜步驟一：看完同儕牆後，你對第一輪（酸）的結果有甚麼想法？">
+              ① 🪞 After reading the Peer Wall, how is your Round 1 (Acid) work?
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button id="modeConfirmBtn" onclick="setGrowthMode('confirm')" class="touch-btn rounded-xl p-3 text-left border-2 border-emerald-500 bg-emerald-50 flex items-start gap-2.5">
+                <span id="modeConfirmDot" class="mt-0.5 w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-black flex items-center justify-center shrink-0">✓</span>
+                <div>
+                  <div class="text-xs font-extrabold text-emerald-900"
+                       data-en="✅ Mode A: Round 1 Confirmed Accurate"
+                       data-bi="✅ Mode A: Round 1 Confirmed Accurate｜模式 A：第一輪準確，直接繼續">✅ Mode A: Round 1 Confirmed Accurate</div>
+                  <div class="text-[11px] text-emerald-800 mt-0.5"
+                       data-en="Keep Round 1 as is and add Round 2 (Alkali) evidence."
+                       data-bi="Keep Round 1 as is and add Round 2 (Alkali) evidence.｜保留第一輪記錄，加入第二輪（鹼）證據。">
+                    Keep Round 1 as is and add Round 2 (Alkali) evidence.
+                  </div>
+                </div>
+              </button>
+              <button id="modeReviseBtn" onclick="setGrowthMode('revise')" class="touch-btn rounded-xl p-3 text-left border-2 border-slate-200 bg-white flex items-start gap-2.5">
+                <span id="modeReviseDot" class="mt-0.5 w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent text-[11px] font-black flex items-center justify-center shrink-0">✓</span>
+                <div>
+                  <div class="text-xs font-extrabold text-indigo-900"
+                       data-en="🔄 Mode B: Spotted a Gap — Revise Thinking (v1 → v2)"
+                       data-bi="🔄 Mode B: Spotted a Gap — Revise Thinking (v1 → v2)｜模式 B：發現不足，修正推論 (v1 → v2)">🔄 Mode B: Spotted a Gap — Revise Thinking (v1 → v2)</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5"
+                       data-en="Tag what you improved from Round 1, then complete Round 2."
+                       data-bi="Tag what you improved from Round 1, then complete Round 2.｜標記你從第一輪改善的地方，再完成第二輪。">
+                    Tag what you improved from Round 1, then complete Round 2.
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <!-- Reflection Tags (shown in Revise mode) -->
+            <div id="reflectionTagBox" class="hidden mt-3 pt-3 border-t border-slate-200">
+              <div class="text-xs font-bold text-indigo-900 mb-2"
+                   data-en="💡 What did your group discover or improve? (Tap all that apply)"
+                   data-bi="💡 What did your group discover or improve?｜你們組發現或改善了甚麼？（可多選）">
+                💡 What did your group discover or improve? (Tap all that apply)
+              </div>
+              <div id="reflectionTags" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Round 2 Extract Cards (Shows 3-Well Visual Strip: Orig | R1 Acid | R2 Alkali + Final Conclusion) -->
+          <div id="round2Matrix" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5"></div>
+
+          <!-- Round 2 Uniform 3-Sentence Drag & Drop Builder -->
+          <div class="rounded-2xl bg-emerald-50/70 border-2 border-emerald-200 p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h4 class="text-sm font-extrabold text-emerald-950"
+                    data-en="④ 🧩 Build Your Final Conclusion (Acid + Alkali Evidence)"
+                    data-bi="④ 🧩 Build Your Final Conclusion (Acid + Alkali Evidence)｜步驟四：結合酸與鹼證據，點選或拖放完成最終結論">
+                  ④ 🧩 Build Your Final Conclusion (Acid + Alkali Evidence)
+                </h4>
+                <p class="text-xs text-emerald-800"
+                   data-en="1️⃣ Tap a chip below → 2️⃣ Tap a dashed box to fill it! (One line per plant extract.)"
+                   data-bi="1️⃣ Tap a chip below → 2️⃣ Tap a dashed box to fill it!｜1️⃣ 先點選下方詞卡 → 2️⃣ 再點選虛線空格！（每種植物汁液一行）">
+                  1️⃣ Tap a chip below → 2️⃣ Tap a dashed box to fill it! (One line per plant extract.)
+                </p>
+              </div>
+              <button onclick="resetR2SentenceBuilder()" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-xs font-bold text-emerald-700 hover:bg-emerald-100">
+                ↺ <span data-en="Reset Sentences" data-bi="Reset Sentences｜重設句子">Reset Sentences</span>
+              </button>
+            </div>
+
+            <div id="r2ChipBank" class="flex flex-wrap gap-2 p-3 rounded-xl bg-white border border-emerald-100"></div>
+            <div id="r2ActiveHint" class="hidden rounded-xl bg-emerald-600 text-white px-3 py-2 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm"></div>
+            <div id="r2SentenceRows" class="space-y-2.5"></div>
+          </div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <div id="r2SubmitStatus" class="text-xs font-bold text-slate-500"></div>
+            <button onclick="submitRound2()" class="touch-btn px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md flex items-center gap-2">
+              <span>🌟</span>
+              <span data-en="Submit Round 2 &amp; See Growth Card" data-bi="Submit Round 2 &amp; See Growth Card｜提交第二輪並查看成長卡">Submit Round 2 &amp; See Growth Card</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Visible Growth Card -->
+        <div id="visibleGrowthCard" class="hidden bg-gradient-to-br from-emerald-50 via-white to-indigo-50 rounded-2xl border-2 border-emerald-300 shadow-md p-5">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="text-2xl">🌱</span>
+            <div>
+              <h4 class="text-base font-extrabold text-emerald-950"
+                  data-en="Visible Growth Card"
+                  data-bi="Visible Growth Card｜看得見的成長見證卡">Visible Growth Card</h4>
+              <p class="text-xs text-slate-600"
+                 data-en="Your group's scientific journey from Round 1 (Acid only) to Round 2 (Acid + Alkali)"
+                 data-bi="Your group's scientific journey from Round 1 to Round 2｜你們組從第一輪（單測酸）到第二輪（酸＋鹼）的科學成長歷程">
+                Your group's scientific journey from Round 1 (Acid only) to Round 2 (Acid + Alkali)
+              </p>
+            </div>
+          </div>
+          <div id="growthCardBody" class="space-y-3 text-sm"></div>
+        </div>
+      </div>
+
+      <!-- ==================== STEP 4: FINAL 5-MIN MASTERY QUIZ ==================== -->
+      <div id="stepView4" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-extrabold mb-1"
+                    data-en="Deliberate Practice · 🎯 Individual Check"
+                    data-bi="Deliberate Practice · 🎯 Individual Check｜刻意練習：個人小測">Deliberate Practice · 🎯 Individual Check</span>
+              <h3 class="text-lg font-extrabold text-slate-900"
+                  data-en="Step 4: Final 5-Minute Mastery Quiz"
+                  data-bi="Step 4: Final 5-Minute Mastery Quiz｜步驟四：最後 5 分鐘刻意練習小測">
+                Step 4: Final 5-Minute Mastery Quiz
+              </h3>
+            </div>
+            <div id="quizScoreBadge" class="hidden px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-900 font-extrabold text-sm"></div>
+          </div>
+
+          <p class="text-sm text-slate-600 mb-4"
+             data-en="Complete these 4 quick questions individually. Look at the colour icons to help you! Your score is saved under your own Class No."
+             data-bi="Complete these 4 quick questions individually.｜請獨立完成這 4 條小測題目，可參考顏色圖示幫助理解！分數會記錄在你的個人學號下。">
+            Complete these 4 quick questions individually. Look at the colour icons to help you! Your score is saved under your own Class No.
+          </p>
+
+          <div id="quizContainer" class="space-y-4"></div>
+
+          <div class="mt-5 flex justify-end">
+            <button id="submitQuizBtn" onclick="submitQuiz()" class="touch-btn px-6 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-sm shadow-md">
+              ✅ <span data-en="Submit My Quiz Answers" data-bi="Submit My Quiz Answers｜提交個人小測答案">Submit My Quiz Answers</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ==================== STEP 5: BONUS SUMMARY FLOWCHART BUILDER ==================== -->
+      <div id="stepView5" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold mb-1"
+                    data-en="Bonus Summary · 🗺️ Build &amp; Save"
+                    data-bi="Bonus Summary · 🗺️ Build &amp; Save｜延伸總結：建構與下載流程圖">Bonus Summary · 🗺️ Build &amp; Save</span>
+              <h3 class="text-lg font-extrabold text-slate-900"
+                  data-en="Step 5: Natural Indicator Decision Flowchart"
+                  data-bi="Step 5: Natural Indicator Decision Flowchart｜步驟五：天然指示劑判斷流程圖">
+                Step 5: Natural Indicator Decision Flowchart
+              </h3>
+            </div>
+            <button onclick="resetFlowchart()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">
+              ↺ <span data-en="Reset Flowchart" data-bi="Reset Flowchart｜重設流程圖">Reset Flowchart</span>
+            </button>
+          </div>
+
+          <p class="text-sm text-slate-600 mb-4"
+             data-en="1️⃣ Tap (or drag) a logic chip below → 2️⃣ Tap a glowing box to build your summary flowchart!"
+             data-bi="1️⃣ Tap (or drag) a logic chip below → 2️⃣ Tap a glowing box!｜1️⃣ 點選（或拖放）下方 4 張邏輯詞卡 → 2️⃣ 放入正確方格，總結如何判斷植物汁液是否好的天然指示劑！">
+            1️⃣ Tap (or drag) a logic chip below → 2️⃣ Tap a glowing box to build your summary flowchart!
+          </p>
+
+          <!-- Chip Bank -->
+          <div id="flowchartBank" class="flex flex-wrap gap-2 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 mb-3"></div>
+          <div id="flowActiveHint" class="hidden mb-4 rounded-xl bg-indigo-600 text-white px-3 py-2 text-xs font-extrabold flex items-center justify-between gap-2 shadow-sm"></div>
+
+          <!-- Visual Flowchart Diagram -->
+          <div class="max-w-3xl mx-auto bg-gradient-to-b from-indigo-50/50 to-white rounded-2xl border border-indigo-100 p-4 sm:p-6">
+            <!-- Top Start Node -->
+            <div class="mx-auto max-w-md rounded-2xl bg-indigo-700 text-white text-center p-3.5 shadow space-y-1.5">
+              <div class="text-xs font-bold uppercase tracking-wider text-indigo-200" data-en="🚀 Start Test" data-bi="🚀 Start Test｜開始測試">🚀 Start Test</div>
+              <div class="text-sm sm:text-base font-extrabold"
+                   data-en="Add a colourful plant extract to 🧪 ACID and to 🫧 ALKALI"
+                   data-bi="Add a colourful plant extract to 🧪 ACID and to 🫧 ALKALI｜把有色植物汁液分別加入酸與鹼">
+                Add a colourful plant extract to 🧪 ACID and to 🫧 ALKALI
+              </div>
+              <div class="flex items-center justify-center gap-3 pt-1 text-[11px] font-bold text-indigo-100">
+                <span class="inline-flex items-center gap-1"><span class="drop-orb orb-purple w-3.5 h-3.5"></span> 🥬</span>
+                <span class="inline-flex items-center gap-1"><span class="drop-orb orb-indigo w-3.5 h-3.5"></span> 🫐</span>
+                <span class="inline-flex items-center gap-1"><span class="drop-orb orb-orange w-3.5 h-3.5"></span> 🥕</span>
+              </div>
+            </div>
+
+            <!-- Connector Arrows -->
+            <div class="grid grid-cols-2 max-w-xl mx-auto text-center text-slate-400 font-extrabold text-xl py-1.5">
+              <div>↙</div>
+              <div>↘</div>
+            </div>
+
+            <!-- Two Branches -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Left Branch -->
+              <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/40 p-3.5 space-y-2.5">
+                <div class="text-xs font-extrabold text-emerald-800 text-center"
+                     data-en="👀 Branch 1 · Observation"
+                     data-bi="👀 Branch 1 · Observation｜分支一：觀察結果">👀 Branch 1 · Observation</div>
+                <div id="flowSlot1" onclick="handleSlotTap(1)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 1)"
+                     class="drop-slot rounded-xl border-2 border-dashed border-emerald-300 bg-white p-3 text-center text-xs font-bold text-slate-400">
+                  Drop / Tap Slot 1
+                </div>
+                <div class="text-center text-emerald-500 font-extrabold text-lg">↓</div>
+                <div class="text-xs font-extrabold text-emerald-800 text-center"
+                     data-en="🏁 Conclusion"
+                     data-bi="🏁 Conclusion｜結論">🏁 Conclusion</div>
+                <div id="flowSlot2" onclick="handleSlotTap(2)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 2)"
+                     class="drop-slot rounded-xl border-2 border-dashed border-emerald-300 bg-white p-3 text-center text-xs font-bold text-slate-400">
+                  Drop / Tap Slot 2
+                </div>
+              </div>
+
+              <!-- Right Branch -->
+              <div class="rounded-2xl border-2 border-rose-200 bg-rose-50/40 p-3.5 space-y-2.5">
+                <div class="text-xs font-extrabold text-rose-800 text-center"
+                     data-en="👀 Branch 2 · Observation"
+                     data-bi="👀 Branch 2 · Observation｜分支二：觀察結果">👀 Branch 2 · Observation</div>
+                <div id="flowSlot3" onclick="handleSlotTap(3)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 3)"
+                     class="drop-slot rounded-xl border-2 border-dashed border-rose-300 bg-white p-3 text-center text-xs font-bold text-slate-400">
+                  Drop / Tap Slot 3
+                </div>
+                <div class="text-center text-rose-500 font-extrabold text-lg">↓</div>
+                <div class="text-xs font-extrabold text-rose-800 text-center"
+                     data-en="🏁 Conclusion"
+                     data-bi="🏁 Conclusion｜結論">🏁 Conclusion</div>
+                <div id="flowSlot4" onclick="handleSlotTap(4)" ondragover="handleDragOver(event)" ondragleave="handleDragLeave(event)" ondrop="handleDrop(event, 4)"
+                     class="drop-slot rounded-xl border-2 border-dashed border-rose-300 bg-white p-3 text-center text-xs font-bold text-slate-400">
+                  Drop / Tap Slot 4
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="flowchartFeedback" class="hidden mt-4 rounded-xl p-3.5 text-sm font-bold"></div>
+
+          <div class="mt-5 flex flex-wrap items-center justify-between gap-3">
+            <button onclick="checkFlowchart()" class="touch-btn px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow">
+              ✔️ <span data-en="Check My Flowchart" data-bi="Check My Flowchart｜檢查流程圖">Check My Flowchart</span>
+            </button>
+            <button id="downloadFlowchartBtn" onclick="downloadFlowchartImage()" class="hidden touch-btn px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow">
+              📥 <span data-en="Download Revision Flowchart (PNG)" data-bi="Download Revision Flowchart (PNG)｜下載溫習流程圖 (PNG)">Download Revision Flowchart (PNG)</span>
+            </button>
+          </div>
+
+          <!-- iPad-friendly Revision Card PNG Preview (supports Long-Press Save to Photos) -->
+          <div id="flowchartPreviewWrap" class="hidden mt-4 rounded-2xl border border-emerald-200 bg-emerald-50/40 p-3 text-center space-y-2">
+            <div class="text-xs font-bold text-emerald-900"
+                 data-en="📱 iPad Tip: Tap Download above, or press &amp; hold the card below → Save to Photos"
+                 data-bi="📱 iPad Tip: Tap Download above, or press &amp; hold the card below → Save to Photos｜iPad 提示：可按上方下載，或長按下方圖片儲存至相簿">
+              📱 iPad Tip: Tap Download above, or press &amp; hold the card below → Save to Photos
+            </div>
+            <img id="flowchartPreviewImg" alt="Natural Indicator Revision Flowchart" class="w-full max-w-2xl mx-auto rounded-xl border border-slate-200 shadow-sm" />
+          </div>
+          <canvas id="flowchartCanvas" width="1100" height="640" class="hidden"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ==================== TEACHER PANEL (PASSWORD-PROTECTED) ==================== -->
+    <section id="teacherPanel" class="hidden space-y-5">
+      <!-- Teacher Header Controls -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2">
+              <span>🎛️</span>
+              <span>Teacher Live Control Deck — F.2 Natural Indicators</span>
+            </h2>
+            <p class="text-xs text-slate-300">Live Firebase sync across 2A–2E · Pre-ESR Practice</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="autoFillMissingGroups()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold">⚡ Auto-Fill Demo</button>
+            <button onclick="exportClassCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold">📊 Export CSV</button>
+            <button onclick="clearClassData()" class="px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-bold">🗑️ Clear Class</button>
+            <button onclick="exitTeacherPanel()" class="px-3 py-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">← Student View</button>
+          </div>
+        </div>
+
+        <!-- Class Selector Pills + Per-Class Group Count -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-700">
+          <div id="teacherClassPills" class="flex flex-wrap gap-2"></div>
+          <div class="flex items-center gap-2 bg-slate-800 px-3 py-1.5 rounded-xl border border-slate-700">
+            <label for="teacherGroupCountSelect" class="text-xs font-bold text-slate-300">👥 Groups (<span id="teacherGroupCountClassLabel">2A</span>):</label>
+            <select id="teacherGroupCountSelect" onchange="updateClassGroupCount(this.value)" class="bg-slate-900 text-white text-xs font-bold rounded-lg px-2 py-1 border border-slate-600">
+              <option value="4">4 Groups</option>
+              <option value="5">5 Groups</option>
+              <option value="6">6 Groups</option>
+              <option value="7">7 Groups</option>
+              <option value="8">8 Groups</option>
+              <option value="9" selected>9 Groups</option>
+              <option value="10">10 Groups</option>
+              <option value="11">11 Groups</option>
+              <option value="12">12 Groups</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 5-Step Pacing Locks + Pause iPads + Anonymous Projection + AI Coach Toggle -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2 pt-2 border-t border-slate-700">
+          <button id="ctrlPauseBtn" onclick="toggleControlFlag('paused')" class="touch-btn rounded-xl p-2 text-xs font-extrabold border border-slate-600 bg-slate-800">⏸️ Pause iPads</button>
+          <button id="ctrlStep2Btn" onclick="toggleControlFlag('step2Unlocked')" class="touch-btn rounded-xl p-2 text-xs font-extrabold border border-slate-600 bg-slate-800">🔒 Step 2 Wall</button>
+          <button id="ctrlStep3Btn" onclick="toggleControlFlag('step3Unlocked')" class="touch-btn rounded-xl p-2 text-xs font-extrabold border border-slate-600 bg-slate-800">🔒 Step 3 R2</button>
+          <button id="ctrlStep4Btn" onclick="toggleControlFlag('step4Unlocked')" class="touch-btn rounded-xl p-2 text-xs font-extrabold border border-slate-600 bg-slate-800">🔒 Step 4 Quiz</button>
+          <button id="ctrlStep5Btn" onclick="toggleControlFlag('step5Unlocked')" class="touch-btn rounded-xl p-2 text-xs font-extrabold border border-slate-600 bg-slate-800">🔒 Step 5 Flow</button>
+          <button id="ctrlAiBtn" onclick="toggleControlFlag('aiTutorUnlocked')" class="touch-btn rounded-xl p-2 text-xs font-extrabold border border-slate-600 bg-slate-800">🤖 AI Coach</button>
+          <button id="ctrlAnonBtn" onclick="toggleAnonymousMode()" class="touch-btn rounded-xl p-2 text-xs font-extrabold border border-slate-600 bg-slate-800">🎭 Anon: OFF</button>
+          <button onclick="setAllLocks(true)" class="touch-btn rounded-xl p-2 text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white">🔓 Open All</button>
+        </div>
+
+        <!-- Focus Prompt Push -->
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-slate-700">
+          <input id="teacherFocusInput" type="text" placeholder="Push live Focus Prompt to all student iPads (e.g. Compare Red Cabbage &amp; Carrot in Acid!)"
+                 class="flex-1 min-w-[220px] rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-xs text-white placeholder-slate-400" />
+          <button onclick="pushFocusPrompt()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">📢 Push</button>
+          <button onclick="clearFocusPrompt()" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold">Clear</button>
+        </div>
+      </div>
+
+      <!-- Smart Conflict Detector -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">🚨 Smart Conflict &amp; Discrepancy Detector</h3>
+            <p class="text-xs text-slate-500">Auto-scans for observation discrepancies across groups or same-observation / different-conclusion logic gaps.</p>
+          </div>
+          <button onclick="openComparisonModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold">
+            📽️ Project Anonymous Comparison
+          </button>
+        </div>
+        <div id="conflictDetectorBox" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Live Class Group Matrix -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 overflow-x-auto">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-base font-extrabold text-slate-900">📋 Live Class Lab Matrix (<span id="matrixClassLabel">2A</span>)</h3>
+          <span class="text-xs text-slate-500">Includes Round 1 (Acid), Peer Evidence Check, Round 2 (Alkali), Growth Mode &amp; Flowchart</span>
+        </div>
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+              <th class="p-2.5 font-extrabold">Group</th>
+              <th class="p-2.5 font-extrabold">Round 1 (Acid)</th>
+              <th class="p-2.5 font-extrabold">Peer Check</th>
+              <th class="p-2.5 font-extrabold">Round 2 (Alkali) &amp; Final</th>
+              <th class="p-2.5 font-extrabold">Growth &amp; Flow</th>
+            </tr>
+          </thead>
+          <tbody id="teacherMatrixBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+
+      <!-- AI Coach Config & Live AI Chat Monitor -->
+      <div class="bg-white rounded-2xl shadow-sm border border-teal-200 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-extrabold text-teal-950">🤖 Socratic AI Coach Config &amp; Live Monitor</h3>
+            <p class="text-xs text-slate-500">Pre-connected to your Cloudflare Workers AI proxy. Toggle "🤖 AI Coach" above to unlock for students.</p>
+          </div>
+          <span id="aiWorkerStatusBadge" class="px-2.5 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold">Pre-filled Ready</span>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-end bg-teal-50/50 p-3.5 rounded-xl border border-teal-100">
+          <div class="md:col-span-5">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Cloudflare Worker URL</label>
+            <input id="aiWorkerUrlInput" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Passcode (Optional)</label>
+            <input id="aiPasscodeInput" type="text" placeholder="Optional" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs bg-white" />
+          </div>
+          <div class="md:col-span-2">
+            <label class="block text-[11px] font-bold text-slate-600 mb-1">Max Turns / Group</label>
+            <select id="aiMaxTurnsSelect" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs bg-white font-bold">
+              <option value="3">3 turns</option>
+              <option value="5">5 turns</option>
+              <option value="6" selected>6 turns</option>
+              <option value="8">8 turns</option>
+              <option value="10">10 turns</option>
+            </select>
+          </div>
+          <div class="md:col-span-3 flex gap-1.5">
+            <button onclick="saveAiConfig()" class="flex-1 px-3 py-2 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-extrabold">💾 Save</button>
+            <button onclick="testAiWorkerPing()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">Ping</button>
+          </div>
+        </div>
+
+        <div id="teacherAiMonitorGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- Final 5-Min Quiz Analytics -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900">📊 5-Min Mastery Quiz Analytics</h3>
+            <p class="text-xs text-slate-500">Green ≥ 75% · Amber 50–74% · Red &lt; 50%</p>
+          </div>
+          <div id="quizSummaryStats" class="text-xs font-extrabold text-indigo-700 bg-indigo-50 px-3 py-1.5 rounded-xl">0 submissions</div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 items-start">
+          <div class="h-60"><canvas id="teacherQuizChart"></canvas></div>
+          <div id="teacherQuizRoster" class="max-h-60 overflow-y-auto border border-slate-200 rounded-xl p-2.5 text-xs space-y-1.5"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== EMBEDDED SOCRATIC AI TUTOR DRAWER (MODULE G) ==================== -->
+  <div id="aiTutorDrawer" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex justify-end">
+    <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
+      <div class="bg-teal-700 text-white px-4 py-3.5 flex items-center justify-between">
+        <div>
+          <div class="text-sm font-extrabold flex items-center gap-1.5">
+            🤖 <span data-en="Socratic Science AI Coach" data-bi="Socratic Science AI Coach｜蘇格拉底科學 AI 導師">Socratic Science AI Coach</span>
+          </div>
+          <div class="text-[11px] text-teal-100 flex items-center gap-1.5 mt-0.5">
+            <span class="px-1.5 py-0.5 rounded bg-teal-900/60">✓ <span data-en="AI sees your Round 1 &amp; 2 data" data-bi="AI sees your Round 1 &amp; 2 data｜AI 已讀取本組數據">AI sees your Round 1 &amp; 2 data</span></span>
+            <span id="aiTurnCounter" class="font-bold text-amber-300">6/6 left</span>
+          </div>
+        </div>
+        <button onclick="closeModal('aiTutorDrawer')" class="px-2.5 py-1 rounded-lg bg-teal-800 hover:bg-teal-900 text-xs font-bold">✕</button>
+      </div>
+
+      <!-- Fallback Banner -->
+      <div id="aiFallbackBar" class="hidden bg-amber-50 border-b border-amber-200 px-3.5 py-2.5 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2">
+        <span id="aiFallbackMsg">AI Worker not reachable — copy your Socratic prompt to use in Poe/Gemini!</span>
+        <button onclick="copySocraticPrompt()" class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px]">📋 Copy Prompt</button>
+      </div>
+
+      <!-- Chat Thread -->
+      <div id="aiChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50"></div>
+
+      <!-- Starter Chips + Input -->
+      <div class="p-3 border-t border-slate-200 bg-white space-y-2">
+        <div id="aiStarterChips" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-1.5">
+          <input id="aiChatInput" type="text" onkeydown="if(event.key==='Enter') sendAiMessage()" placeholder="Ask about your plant extracts..."
+                 class="flex-1 rounded-xl border border-slate-300 px-3 py-2 text-xs" />
+          <button id="aiSendBtn" onclick="sendAiMessage()" class="touch-btn px-3.5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold">Send</button>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-400">
+          <span id="aiCooldownHint"></span>
+          <button onclick="copySocraticPrompt()" class="text-teal-700 hover:underline font-semibold">
+            📋 <span data-en="Copy Prompt" data-bi="Copy Prompt｜複製提示詞">Copy Prompt</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Student Identity Modal -->
+  <div id="loginModal" class="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200 relative">
+      <button id="loginLangToggleBtn" onclick="toggleLanguage()" class="absolute top-4 right-4 px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-700">
+        🌐 EN Only
+      </button>
+      <div class="text-center mb-5">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-purple-100 via-indigo-100 to-orange-100 border border-purple-200 text-3xl flex items-center justify-center mb-3 shadow-sm">🥬</div>
+        <h2 class="text-xl font-extrabold text-slate-900"
+            data-en="Welcome to F.2 Science Lab!"
+            data-bi="Welcome to F.2 Science Lab!｜歡迎進入中二科學實驗室">Welcome to F.2 Science Lab!</h2>
+        <p class="text-xs text-slate-500 mt-1"
+           data-en="Select your Class, Group, and Class No. to join live sync."
+           data-bi="Select your Class, Group, and Class No. to join live sync.｜請選擇你的班別、組別及學號以連接即時同步。">
+          Select your Class, Group, and Class No. to join live sync.
+        </p>
+      </div>
+      <div class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-en="🏫 Class" data-bi="🏫 Class｜班別">🏫 Class</label>
+          <select id="loginClass" onchange="refreshLoginGroupOptions()" class="w-full touch-btn rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-slate-50">
+            <option value="2A">2A</option>
+            <option value="2B">2B</option>
+            <option value="2C">2C</option>
+            <option value="2D">2D</option>
+            <option value="2E">2E</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">
+            <span data-en="👥 Group" data-bi="👥 Group｜組別">👥 Group</span>
+            <span id="loginGroupCountHint" class="text-indigo-600 font-semibold ml-1"></span>
+          </label>
+          <select id="loginGroup" class="w-full touch-btn rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-slate-50"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-en="🔢 Class No. (1–40)" data-bi="🔢 Class No. (1–40)｜學號 (1–40)">🔢 Class No. (1–40)</label>
+          <input id="loginClassNo" type="number" min="1" max="40" placeholder="e.g. 12"
+                 class="w-full touch-btn rounded-xl border border-slate-300 px-3 py-2 text-sm font-bold bg-slate-50" />
+        </div>
+        <button onclick="confirmStudentLogin()" class="w-full touch-btn py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md mt-2">
+          🚀 <span data-en="Enter Lab" data-bi="Enter Lab｜進入實驗室">Enter Lab</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Password Modal -->
+  <div id="teacherAuthModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1">🔐 Teacher Panel Access</h3>
+      <p class="text-xs text-slate-500 mb-4">Enter teacher password to open live controls.</p>
+      <input id="teacherPwdInput" type="password" onkeydown="if(event.key==='Enter') verifyTeacherPwd()" placeholder="Password"
+             class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm mb-2" />
+      <p id="teacherPwdError" class="hidden text-xs text-rose-600 font-bold mb-2">Incorrect password. Try again.</p>
+      <div class="flex justify-end gap-2 mt-3">
+        <button onclick="closeModal('teacherAuthModal')" class="px-4 py-2 rounded-xl bg-slate-100 text-xs font-bold">Cancel</button>
+        <button onclick="verifyTeacherPwd()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Anonymous Comparison / AI Q&A Projection Modal -->
+  <div id="comparisonModal" class="hidden fixed inset-0 z-50 bg-slate-900/80 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <h3 id="comparisonModalTitle" class="text-base font-extrabold">📽️ Anonymous Class Comparison</h3>
+        <button onclick="closeModal('comparisonModal')" class="px-3 py-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-xs font-bold">✕ Close</button>
+      </div>
+      <div id="comparisonModalBody" class="p-5 overflow-y-auto space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- Firebase Diagnostics Modal -->
+  <div id="diagModal" class="hidden fixed inset-0 z-50 bg-slate-900/75 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">🔌 Firebase Sync Diagnostics</h3>
+        <button onclick="closeModal('diagModal')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-xs font-bold">✕</button>
+      </div>
+      <div id="diagDetails" class="text-xs bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1"></div>
+      <div class="flex gap-2">
+        <input id="customDbUrlInput" type="text" placeholder="https://your-db.firebasedatabase.app" class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+        <button onclick="testCustomDbUrl()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Test URL</button>
+      </div>
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="copyRulesJson()" class="text-xs font-bold text-indigo-700 hover:underline">📋 Copy /lessons Rules JSON</button>
+        <button onclick="closeModal('diagModal')" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-slate-900 text-white text-xs font-bold shadow-xl"></div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ==================== FIREBASE & APP CONSTANTS ====================
+    const FIREBASE_BASE_CONFIG = {
+      apiKey: "AIzaSyClWy_3U3DGZ5jqmAO44q8m-vUYUUth1nE",
+      authDomain: "sci-interactive-data.firebaseapp.com",
+      projectId: "sci-interactive-data",
+      storageBucket: "sci-interactive-data.firebasestorage.app",
+      messagingSenderId: "480852477684",
+      appId: "1:480852477684:web:569f4d05a84c9df478c0a1",
+      measurementId: "G-CHDXC97KLX"
+    };
+
+    const CANDIDATE_DB_URLS = [
+      "https://sci-interactive-data-default-rtdb.asia-southeast1.firebasedatabase.app",
+      "https://sci-interactive-data-default-rtdb.firebaseio.com",
+      "https://sci-interactive-data-default-rtdb.europe-west1.firebasedatabase.app"
+    ];
+
+    const LESSON_ID = "f2_sci_natural_indicator_v1";
+    const TEACHER_PWD = "swcsciteacher";
+    const DEFAULT_GROUP_COUNT = 9;
+    const DEFAULT_AI_WORKER_URL = "https://sci-tutor.yuleekanken.workers.dev";
+    const CLASSES = ["2A", "2B", "2C", "2D", "2E"];
+    const ANON_NAMES = ["Team Alpha", "Team Beta", "Team Gamma", "Team Delta", "Team Epsilon", "Team Zeta", "Team Eta", "Team Theta", "Team Iota", "Team Kappa", "Team Lambda", "Team Mu"];
+    const LOCAL_STORAGE_KEY = `sci_local_db_${LESSON_ID}`;
+
+    // 3 Plant Extracts (Red Cabbage, Blueberry Skin, Carrot)
+    const EXTRACTS = [
+      {
+        key: "X",
+        en: "Red Cabbage",
+        bi: "Red Cabbage｜紫椰菜汁",
+        origEn: "Original: Purple",
+        origBi: "Original: Purple｜原色：紫色",
+        origColourEn: "Purple",
+        origColourBi: "Purple｜紫色",
+        orbCls: "orb-purple",
+        origSwatchCls: "swatch-orig-X",
+        cardTone: "border-purple-200 bg-purple-50/25",
+        icon: "🥬",
+        badgeBg: "bg-purple-100 text-purple-900 border-purple-200",
+        expectedAcid: "red_pink",
+        expectedAlkali: "green_blue",
+        expectedFinal: "good"
+      },
+      {
+        key: "Y",
+        en: "Blueberry Skin",
+        bi: "Blueberry Skin｜藍莓皮汁",
+        origEn: "Original: Purple-Blue",
+        origBi: "Original: Purple-Blue｜原色：紫藍色",
+        origColourEn: "Purple-Blue",
+        origColourBi: "Purple-Blue｜紫藍色",
+        orbCls: "orb-indigo",
+        origSwatchCls: "swatch-orig-Y",
+        cardTone: "border-indigo-200 bg-indigo-50/25",
+        icon: "🫐",
+        badgeBg: "bg-indigo-100 text-indigo-900 border-indigo-200",
+        expectedAcid: "red_pink",
+        expectedAlkali: "green_blue",
+        expectedFinal: "good"
+      },
+      {
+        key: "Z",
+        en: "Carrot",
+        bi: "Carrot｜紅蘿蔔汁",
+        origEn: "Original: Orange",
+        origBi: "Original: Orange｜原色：橙色",
+        origColourEn: "Orange",
+        origColourBi: "Orange｜橙色",
+        orbCls: "orb-orange",
+        origSwatchCls: "swatch-orig-Z",
+        cardTone: "border-orange-200 bg-orange-50/25",
+        icon: "🥕",
+        badgeBg: "bg-orange-100 text-orange-900 border-orange-200",
+        expectedAcid: "no_change",
+        expectedAlkali: "no_change",
+        expectedFinal: "not_good"
+      }
+    ];
+
+    const OBS_OPTIONS = [
+      {
+        id: "red_pink",
+        en: "Turns Red / Pink",
+        bi: "Turns Red / Pink｜變紅／粉紅",
+        shortEn: "Red / Pink",
+        shortBi: "Red / Pink｜紅／粉紅",
+        cls: "swatch-red",
+        orbCls: "orb-red",
+        idleHover: "hover:border-rose-400 hover:bg-rose-50/60"
+      },
+      {
+        id: "green_blue",
+        en: "Turns Green / Blue-Green",
+        bi: "Turns Green / Blue-Green｜變綠／藍綠",
+        shortEn: "Green / Blue-Green",
+        shortBi: "Green / Blue-Green｜綠／藍綠",
+        cls: "swatch-green",
+        orbCls: "orb-green",
+        idleHover: "hover:border-emerald-400 hover:bg-emerald-50/60"
+      },
+      {
+        id: "no_change",
+        en: "No Change (Stays Original)",
+        bi: "No Change｜沒有改變",
+        shortEn: "No Change",
+        shortBi: "No Change｜沒變色",
+        cls: "swatch-none",
+        orbCls: "orb-slate-gray",
+        idleHover: "hover:border-slate-400 hover:bg-slate-100/70"
+      }
+    ];
+
+    const R1_CONC_OPTIONS = [
+      { id: "good", icon: "✅", en: "Good Indicator", bi: "Good Indicator｜好的指示劑", activeCls: "bg-emerald-600 text-white border-emerald-800", idleHover: "hover:border-emerald-400 hover:bg-emerald-50/60" },
+      { id: "not_good", icon: "❌", en: "Not a Good Indicator", bi: "Not a Good Indicator｜不是好的指示劑", activeCls: "bg-rose-600 text-white border-rose-800", idleHover: "hover:border-rose-400 hover:bg-rose-50/60" },
+      { id: "unsure", icon: "❓", en: "Cannot Tell Yet", bi: "Cannot Tell Yet｜暫時無法確定", activeCls: "bg-amber-500 text-slate-950 border-amber-700", idleHover: "hover:border-amber-400 hover:bg-amber-50/60" }
+    ];
+
+    const R2_CONC_OPTIONS = [
+      { id: "good", icon: "✅", en: "Good Indicator", bi: "Good Indicator｜好的指示劑", activeCls: "bg-emerald-600 text-white border-emerald-800", idleHover: "hover:border-emerald-400 hover:bg-emerald-50/60" },
+      { id: "not_good", icon: "❌", en: "Not a Good Indicator", bi: "Not a Good Indicator｜不是好的指示劑", activeCls: "bg-rose-600 text-white border-rose-800", idleHover: "hover:border-rose-400 hover:bg-rose-50/60" }
+    ];
+
+    // Round 1 Drag & Drop Sentence Chips (with clear meaning icons, uniform styling)
+    const R1_CHIPS = [
+      { id: "r1_chg", icon: "🎨", en: "changes colour in acid", bi: "changes colour in acid｜在酸中變色" },
+      { id: "r1_nochg", icon: "＝", en: "does not change colour in acid", bi: "does not change colour in acid｜在酸中沒有變色" },
+      { id: "r1_good", icon: "✅", en: "it is a good indicator", bi: "it is a good indicator｜它是好的指示劑" },
+      { id: "r1_bad", icon: "❌", en: "it is not a good indicator", bi: "it is not a good indicator｜它不是好的指示劑" },
+      { id: "r1_unsure", icon: "❓", en: "we don't know yet", bi: "we don't know yet｜我們暫時未能確定" }
+    ];
+
+    // Round 2 Drag & Drop Sentence Chips
+    const R2_CHIPS = [
+      { id: "r2_diff", icon: "🎨", en: "shows different colours in acid and alkali", bi: "shows different colours in acid and alkali｜在酸和鹼中呈現不同顏色" },
+      { id: "r2_same", icon: "＝", en: "shows no colour change in acid and alkali", bi: "shows no colour change in acid and alkali｜在酸和鹼中都沒有變色" },
+      { id: "r2_good", icon: "✅", en: "it is a good natural indicator", bi: "it is a good natural indicator｜它是好的天然指示劑" },
+      { id: "r2_bad", icon: "❌", en: "it is not a good natural indicator", bi: "it is not a good natural indicator｜它不是好的天然指示劑" }
+    ];
+
+    const REFLECTION_TAGS = [
+      { id: "need_both", icon: "🧪🫧", en: "Realised we must test BOTH acid & alkali", bi: "Realised we must test BOTH acid & alkali｜明白必須同時測試酸和鹼" },
+      { id: "rechecked_colour", icon: "👀", en: "Re-checked our plant extract colours carefully", bi: "Re-checked our plant extract colours｜重新仔細核對顏色變化" },
+      { id: "carrot_trap", icon: "🥕💡", en: "Learned bright colour ≠ good indicator", bi: "Learned bright colour ≠ good indicator｜明白顏色鮮豔不代表是好指示劑" },
+      { id: "peer_helped", icon: "💬", en: "Peer Wall feedback helped fix our logic", bi: "Peer Wall feedback helped｜同儕牆意見助我們修正推論" }
+    ];
+
+    const PEER_QUICK_CHIPS = [
+      { icon: "👍", en: "Clear Logic!", bi: "Clear Logic!｜推論清晰" },
+      { icon: "🫧", en: "Need to test Alkali too!", bi: "Need to test Alkali too!｜還需測試鹼！" },
+      { icon: "🔎", en: "Helpful Evidence!", bi: "Helpful Evidence!｜證據充分！" },
+      { icon: "🥕", en: "Check Carrot colour again?", bi: "Check Carrot colour again?｜再核對紅蘿蔔顏色？" }
+    ];
+
+    const AI_STARTERS = [
+      { en: "Why can't we conclude from Acid alone?", bi: "Why can't we conclude from Acid alone?｜為甚麼只測酸不能下結論？" },
+      { en: "Does our Round 1 conclusion match our observation?", bi: "Does our Round 1 match?｜我們第一輪推論和觀察吻合嗎？" },
+      { en: "Why is Carrot not a good indicator even though it is orange?", bi: "Why is Carrot not an indicator?｜紅蘿蔔很橙色，為何不是好指示劑？" },
+      { en: "How do we compare Red Cabbage and Blueberry Skin?", bi: "Compare Red Cabbage & Blueberry?｜怎樣比較紫椰菜和藍莓皮？" }
+    ];
+
+    // 4 Mastery Quiz Questions (Strictly Acid & Alkali, with visual colour cue diagrams!)
+    const QUIZ_QUESTIONS = [
+      {
+        qEn: "Q1. In Round 1, Red Cabbage extract turned red in acid. Why could we NOT conclude it is a good acid–alkali indicator yet?",
+        qBi: "Q1. 在第一輪中，紫椰菜汁在酸中變紅。為甚麼我們仍未能斷定它是好的酸鹼指示劑？",
+        visualHtml: () => `
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
+            <span>🥬</span>
+            <span class="drop-orb orb-purple w-4 h-4"></span>
+            <span>→ 🧪 ${escHtml(t("Acid", "酸"))}:</span>
+            <span class="drop-orb orb-red w-4 h-4"></span>
+            <span class="text-slate-300">|</span>
+            <span>🫧 ${escHtml(t("Alkali", "鹼"))}:</span>
+            <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-black">?</span>
+          </div>
+        `,
+        options: {
+          A: { en: "Because Red Cabbage is purple, not blue.", bi: "Because Red Cabbage is purple｜因為紫椰菜是紫色" },
+          B: { en: "Because we had not tested its colour in alkali yet to see if it shows a DIFFERENT colour.", bi: "Because we had not tested it in alkali yet｜因為還未測試它在鹼中會否呈現不同顏色" },
+          C: { en: "Because natural extracts can never detect alkalis.", bi: "Because natural extracts cannot detect alkalis｜因為天然汁液不能測試鹼" },
+          D: { en: "Because we need to heat the extract first.", bi: "Because we need to heat it｜因為需要先加熱汁液" }
+        },
+        ans: "B",
+        expEn: "To distinguish an acid from an alkali, an indicator MUST show two different colours in acid and alkali.",
+        expBi: "要分辨酸和鹼，指示劑必須在酸與鹼中呈現兩種不同的顏色。"
+      },
+      {
+        qEn: "Q2. Which colour pair best describes Red Cabbage and Blueberry Skin extracts in Acid vs. Alkali?",
+        qBi: "Q2. 哪組顏色最能描述紫椰菜汁和藍莓皮汁在「酸」與「鹼」中的變化？",
+        visualHtml: () => `
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
+            <span class="inline-flex items-center gap-1">🥬 <span class="drop-orb orb-purple w-3.5 h-3.5"></span></span>
+            <span>&amp;</span>
+            <span class="inline-flex items-center gap-1">🫐 <span class="drop-orb orb-indigo w-3.5 h-3.5"></span></span>
+            <span>→ 🧪 ${escHtml(t("Acid", "酸"))} vs 🫧 ${escHtml(t("Alkali", "鹼"))}</span>
+          </div>
+        `,
+        options: {
+          A: { en: "Acid: Red / Pink  |  Alkali: Green / Blue-Green", bi: "Acid: Red/Pink | Alkali: Green/Blue-Green｜酸：紅／粉紅；鹼：綠／藍綠", acidOrb: "orb-red", alkaliOrb: "orb-green" },
+          B: { en: "Acid: Green  |  Alkali: Red / Pink", bi: "Acid: Green | Alkali: Red/Pink｜酸：綠；鹼：紅／粉紅", acidOrb: "orb-green", alkaliOrb: "orb-red" },
+          C: { en: "Acid: Orange  |  Alkali: Orange", bi: "Acid: Orange | Alkali: Orange｜酸：橙；鹼：橙", acidOrb: "orb-orange", alkaliOrb: "orb-orange" },
+          D: { en: "Acid: Colourless  |  Alkali: Colourless", bi: "Acid: Colourless | Alkali: Colourless｜酸：無色；鹼：無色", acidOrb: "orb-clear", alkaliOrb: "orb-clear" }
+        },
+        ans: "A",
+        expEn: "Both Red Cabbage and Blueberry Skin contain plant pigments that turn red/pink in acid and green/blue-green in alkali.",
+        expBi: "紫椰菜和藍莓皮都含天然色素，在酸中變紅／粉紅，在鹼中變綠／藍綠。"
+      },
+      {
+        qEn: "Q3. Carrot extract is bright orange, but stays orange in both acid and alkali. What does this prove?",
+        qBi: "Q3. 紅蘿蔔汁呈鮮橙色，但在酸和鹼中都保持橙色。這證明了甚麼？",
+        visualHtml: () => `
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
+            <span>🥕</span>
+            <span class="drop-orb orb-orange w-4 h-4"></span>
+            <span>→ 🧪 ${escHtml(t("Acid", "酸"))}:</span>
+            <span class="drop-orb orb-orange w-4 h-4"></span>
+            <span class="font-black text-slate-400">=</span>
+            <span>🫧 ${escHtml(t("Alkali", "鹼"))}:</span>
+            <span class="drop-orb orb-orange w-4 h-4"></span>
+          </div>
+        `,
+        options: {
+          A: { en: "Carrot extract is a strong acid.", bi: "Carrot extract is a strong acid｜紅蘿蔔汁是強酸" },
+          B: { en: "Every colourful plant extract can be used as an indicator.", bi: "Every colourful plant works｜所有有色植物都可作指示劑" },
+          C: { en: "NOT every colourful plant extract is a good acid–alkali indicator.", bi: "NOT every colourful plant is a good indicator｜並非所有有色植物汁液都是好的酸鹼指示劑" },
+          D: { en: "Carrot extract only works with litmus paper.", bi: "Only works with litmus｜只可配合石蕊試紙使用" }
+        },
+        ans: "C",
+        expEn: "Being colourful is not enough! Because carrot extract does not change colour between acid and alkali, it cannot tell them apart.",
+        expBi: "單有顏色並不足夠！紅蘿蔔汁在酸與鹼中沒有變色，因此無法分辨酸和鹼。"
+      },
+      {
+        qEn: "Q4. A student tests a new purple flower extract. It turns YELLOW in acid and YELLOW in alkali. Is it a good acid–alkali indicator?",
+        qBi: "Q4. 一名同學測試一種新紫色花汁，它在酸中變黃色，在鹼中也變黃色。它是好的酸鹼指示劑嗎？",
+        visualHtml: () => `
+          <div class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700">
+            <span>🌸</span>
+            <span class="drop-orb orb-purple w-4 h-4"></span>
+            <span>→ 🧪 ${escHtml(t("Acid", "酸"))}:</span>
+            <span class="drop-orb orb-yellow w-4 h-4"></span>
+            <span class="font-black text-slate-400">=</span>
+            <span>🫧 ${escHtml(t("Alkali", "鹼"))}:</span>
+            <span class="drop-orb orb-yellow w-4 h-4"></span>
+          </div>
+        `,
+        options: {
+          A: { en: "Yes, because it changed colour from purple to yellow.", bi: "Yes, it changed colour｜是，因為它由紫色變了黃色" },
+          B: { en: "No, because it shows the SAME colour in both acid and alkali, so we cannot tell them apart.", bi: "No, it shows the SAME colour in both｜不是，因為它在酸和鹼中顏色相同，無法分辨" },
+          C: { en: "Yes, because yellow is easy to see.", bi: "Yes, yellow is bright｜是，因為黃色很顯眼" },
+          D: { en: "No, because flower extracts are always poisonous.", bi: "No, flowers are poisonous｜不是，因為花汁一定有毒" }
+        },
+        ans: "B",
+        expEn: "Great catch! Even though it changed from purple to yellow, showing the SAME colour in acid and alkali means you still cannot tell which is acid and which is alkali.",
+        expBi: "很好的判斷！即使由紫變黃，但酸和鹼都呈相同顏色，仍然無法分辨哪杯是酸、哪杯是鹼。"
+      }
+    ];
+
+    // Step 5 Flowchart Chips (with visual colour icons!)
+    const FLOW_CHIPS = [
+      {
+        id: "fc1",
+        en: "Shows DIFFERENT colours in acid & alkali",
+        bi: "Shows DIFFERENT colours in acid & alkali｜在酸和鹼中呈現不同顏色",
+        badgeHtml: () => `<span class="inline-flex items-center gap-1 shrink-0"><span class="drop-orb orb-red w-3.5 h-3.5"></span><span class="text-[10px] font-black">≠</span><span class="drop-orb orb-green w-3.5 h-3.5"></span></span>`,
+        correctSlot: 1
+      },
+      {
+        id: "fc2",
+        en: "Good Natural Indicator (Red Cabbage, Blueberry Skin)",
+        bi: "Good Natural Indicator｜好的天然指示劑（紫椰菜、藍莓皮）",
+        badgeHtml: () => `<span class="shrink-0">✅ 🥬🫐</span>`,
+        correctSlot: 2
+      },
+      {
+        id: "fc3",
+        en: "Shows NO change (or SAME colour) in acid & alkali",
+        bi: "Shows NO change (or SAME colour)｜在酸和鹼中沒變色（或同色）",
+        badgeHtml: () => `<span class="inline-flex items-center gap-1 shrink-0"><span class="drop-orb orb-orange w-3.5 h-3.5"></span><span class="text-[10px] font-black">=</span><span class="drop-orb orb-orange w-3.5 h-3.5"></span></span>`,
+        correctSlot: 3
+      },
+      {
+        id: "fc4",
+        en: "Not a Good Indicator (Carrot)",
+        bi: "Not a Good Indicator｜不是好的指示劑（紅蘿蔔）",
+        badgeHtml: () => `<span class="shrink-0">❌ 🥕</span>`,
+        correctSlot: 4
+      }
+    ];
+
+    // ==================== STATE ====================
+    let db = null;
+    let activeDbUrl = "";
+    let isLocalFallback = false;
+    let isBilingual = false; // Default EN-Only MOI
+    let isTeacherView = false;
+    let teacherActiveClass = "2A";
+    let currentStep = 1;
+    let lessonData = {};
+    let quizChartInstance = null;
+    let aiLastSendTs = 0;
+
+    let student = {
+      className: localStorage.getItem("f2ni_class") || "2A",
+      groupId: Number(localStorage.getItem("f2ni_group")) || 1,
+      classNo: localStorage.getItem("f2ni_classNo") || ""
+    };
+
+    // Local Drafts
+    let draftR1Obs = { X: "", Y: "", Z: "" };
+    let draftR1Conc = { X: "", Y: "", Z: "" };
+    let draftR1Slots = { 1: "", 2: "", 3: "", 4: "", 5: "", 6: "" }; // X(1,2), Y(3,4), Z(5,6)
+    let selectedR1Chip = null;
+
+    let draftGrowthMode = "confirm";
+    let draftRefTags = [];
+    let draftR2Obs = { X: "", Y: "", Z: "" };
+    let draftR2Conc = { X: "", Y: "", Z: "" };
+    let draftR2Slots = { 1: "", 2: "", 3: "", 4: "", 5: "", 6: "" };
+    let selectedR2Chip = null;
+
+    let draftQuizAns = {};
+    let flowSlots = { 1: "", 2: "", 3: "", 4: "" };
+    let selectedFlowChip = null;
+    let loadedInitialDraft = false;
+
+    // ==================== HELPERS ====================
+    function escHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function t(en, bi) {
+      return isBilingual ? bi : en;
+    }
+
+    function getExtract(key) {
+      return EXTRACTS.find(e => e.key === key) || null;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add("hidden"), 3000);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function getClassControl(cls) {
+      const c = lessonData?.[cls]?.control || {};
+      return {
+        groupCount: Number(c.groupCount) || DEFAULT_GROUP_COUNT,
+        paused: Boolean(c.paused),
+        step1Unlocked: true,
+        step2Unlocked: Boolean(c.step2Unlocked),
+        step3Unlocked: Boolean(c.step3Unlocked),
+        step4Unlocked: Boolean(c.step4Unlocked),
+        step5Unlocked: Boolean(c.step5Unlocked),
+        anonymousMode: Boolean(c.anonymousMode),
+        focusPrompt: c.focusPrompt || "",
+        aiTutorUnlocked: Boolean(c.aiTutorUnlocked),
+        aiWorkerUrl: c.aiWorkerUrl || DEFAULT_AI_WORKER_URL || localStorage.getItem("sci_ai_worker_url") || "",
+        aiPasscode: c.aiPasscode || "",
+        aiMaxTurns: Number(c.aiMaxTurns) || 6
+      };
+    }
+
+    function getGroupDisplayName(groupId, anonymousMode) {
+      if (anonymousMode) return ANON_NAMES[(groupId - 1) % ANON_NAMES.length];
+      return `Group ${groupId}`;
+    }
+
+    // Visual liquid orb class for an observation on a given extract
+    function getObsOrbCls(obsId, extractKey) {
+      if (obsId === "red_pink") return "orb-red";
+      if (obsId === "green_blue") return "orb-green";
+      if (obsId === "no_change") {
+        const ex = getExtract(extractKey);
+        return ex ? ex.orbCls : "orb-slate-gray";
+      }
+      return "";
+    }
+
+    // Visual active button/badge class for an observation on a given extract
+    function getObsSwatchCls(obsId, extractKey) {
+      if (obsId === "red_pink") return "swatch-red";
+      if (obsId === "green_blue") return "swatch-green";
+      if (obsId === "no_change") {
+        const ex = getExtract(extractKey);
+        return ex ? ex.origSwatchCls : "swatch-none";
+      }
+      return "bg-slate-200 text-slate-600";
+    }
+
+    function obsBadgeHtml(obsId, extractKey) {
+      const found = OBS_OPTIONS.find(o => o.id === obsId);
+      if (!found) return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-400 text-[11px]">—</span>`;
+      const orb = getObsOrbCls(obsId, extractKey);
+      const sw = getObsSwatchCls(obsId, extractKey);
+      const eqMark = obsId === "no_change" ? `<span class="text-[10px] font-black">=</span>` : "";
+      return `
+        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-bold ${sw} shadow-sm">
+          <span class="drop-orb ${orb} w-3.5 h-3.5 text-[9px] font-black text-white">${eqMark}</span>
+          <span>${escHtml(t(found.shortEn, found.shortBi))}</span>
+        </span>
+      `;
+    }
+
+    function concBadgeHtml(concId) {
+      if (concId === "good") return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-bold text-[11px] border border-emerald-200">✅ ${escHtml(t("Good Indicator", "Good Indicator｜好指示劑"))}</span>`;
+      if (concId === "not_good") return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 font-bold text-[11px] border border-rose-200">❌ ${escHtml(t("Not a Good Indicator", "Not a Good Indicator｜非好指示劑"))}</span>`;
+      if (concId === "unsure") return `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[11px] border border-amber-200">❓ ${escHtml(t("Cannot Tell Yet", "Cannot Tell Yet｜未能確定"))}</span>`;
+      return `<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-400 text-[11px]">—</span>`;
+    }
+
+    function concReadableLabel(concId) {
+      const found = R1_CONC_OPTIONS.find(c => c.id === concId);
+      return found ? `${found.icon} ${found.en}` : concId;
+    }
+
+    // Visual Observation Button (always displays colour droplet + before→after visual cue!)
+    function renderObsButtonHtml(ex, o, selectedObs, clickFnName) {
+      const isSel = selectedObs === o.id;
+      const targetOrb = getObsOrbCls(o.id, ex.key);
+      const activeSwatch = getObsSwatchCls(o.id, ex.key);
+      const isNoChange = o.id === "no_change";
+
+      const labelEn = isNoChange ? `No Change (Stays ${ex.origColourEn})` : o.en;
+      const labelBi = isNoChange ? `No Change (Stays ${ex.origColourEn})｜沒變色（維持${ex.origColourBi.split("｜")[1]}）` : o.bi;
+
+      const connector = isNoChange ? "=" : "→";
+      const transitionPill = `
+        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full ${isSel ? 'bg-black/20 text-white' : 'bg-slate-100 text-slate-500 border border-slate-200'} shrink-0">
+          <span class="drop-orb ${ex.orbCls} w-3.5 h-3.5"></span>
+          <span class="text-[10px] font-black leading-none">${connector}</span>
+          <span class="drop-orb ${targetOrb} w-3.5 h-3.5"></span>
+        </span>
+      `;
+
+      return `
+        <button onclick="${clickFnName}('${ex.key}','${o.id}')"
+                class="touch-btn w-full rounded-xl px-2.5 py-2 text-xs font-bold border-2 text-left flex items-center justify-between gap-2 ${isSel ? activeSwatch + ' border-slate-900 shadow-md' : 'bg-white border-slate-200 text-slate-800 ' + o.idleHover}">
+          <span class="flex items-center gap-2 min-w-0">
+            <span class="drop-orb ${targetOrb} w-6 h-6 text-[11px] font-black text-white">${isNoChange ? "=" : ""}</span>
+            <span class="leading-tight">${escHtml(t(labelEn, labelBi))}</span>
+          </span>
+          <span class="flex items-center gap-1.5 shrink-0">
+            ${transitionPill}
+            <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black ${isSel ? 'bg-white text-slate-900' : 'text-transparent'}">✓</span>
+          </span>
+        </button>
+      `;
+    }
+
+    // Visual Spot-Plate Tray inside Round 1 card (Original → Acid)
+    function renderR1SpotPlateHtml(ex, obs) {
+      const targetOrb = getObsOrbCls(obs, ex.key);
+      const isNoChange = obs === "no_change";
+      const wellRight = obs
+        ? `<div class="spot-well spot-well-filled ${targetOrb} text-white font-black text-sm">${isNoChange ? "=" : "✓"}</div>`
+        : `<div class="spot-well border-2 border-dashed border-slate-300 bg-slate-100 text-slate-400 font-black text-base">?</div>`;
+
+      return `
+        <div class="rounded-xl bg-white border border-slate-200/90 px-3 py-2.5 mb-3 flex items-center justify-around gap-2 shadow-sm">
+          <div class="flex flex-col items-center gap-1">
+            <div class="spot-well spot-well-filled ${ex.orbCls}"></div>
+            <span class="text-[10px] font-extrabold text-slate-600">${escHtml(t("Original", "原色"))}</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[10px] font-extrabold">+ 🧪 ${escHtml(t("ACID", "酸"))}</span>
+            <span class="text-slate-400 font-black text-sm leading-tight">───▶</span>
+          </div>
+          <div class="flex flex-col items-center gap-1">
+            ${wellRight}
+            <span class="text-[10px] font-extrabold ${obs ? 'text-slate-900' : 'text-slate-400'}">${escHtml(t("In Acid", "酸中"))}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    // Visual 3-Well Spot-Plate Tray inside Round 2 card (Original | R1 Acid | R2 Alkali)
+    function renderR2SpotPlateHtml(ex, r1Obs, r2Obs) {
+      const r1Orb = getObsOrbCls(r1Obs, ex.key);
+      const r2Orb = getObsOrbCls(r2Obs, ex.key);
+
+      const wellR1 = r1Obs
+        ? `<div class="spot-well spot-well-filled ${r1Orb} text-white font-black text-xs">${r1Obs === "no_change" ? "=" : ""}</div>`
+        : `<div class="spot-well border-2 border-dashed border-slate-300 bg-slate-100 text-slate-400 font-black text-sm">?</div>`;
+
+      const wellR2 = r2Obs
+        ? `<div class="spot-well spot-well-filled ${r2Orb} text-white font-black text-sm">${r2Obs === "no_change" ? "=" : "✓"}</div>`
+        : `<div class="spot-well border-2 border-dashed border-teal-300 bg-teal-50/50 text-teal-500 font-black text-base">?</div>`;
+
+      return `
+        <div class="rounded-xl bg-white border border-emerald-200 px-2.5 py-2.5 mb-3 shadow-sm">
+          <div class="grid grid-cols-3 gap-1 items-center text-center">
+            <div class="flex flex-col items-center gap-1">
+              <div class="spot-well spot-well-filled ${ex.orbCls}"></div>
+              <span class="text-[10px] font-extrabold text-slate-500">${escHtml(t("Original", "原色"))}</span>
+            </div>
+            <div class="flex flex-col items-center gap-1 border-x border-slate-100 px-1">
+              ${wellR1}
+              <span class="text-[10px] font-extrabold text-rose-700">🧪 ${escHtml(t("R1 Acid", "酸"))}</span>
+            </div>
+            <div class="flex flex-col items-center gap-1">
+              ${wellR2}
+              <span class="text-[10px] font-extrabold text-teal-800">🫧 ${escHtml(t("R2 Alkali", "鹼"))}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function applyLanguage() {
+      document.querySelectorAll("[data-en]").forEach(el => {
+        el.textContent = isBilingual ? (el.getAttribute("data-bi") || el.getAttribute("data-en")) : el.getAttribute("data-en");
+      });
+      const label = isBilingual ? "🌐 EN + 中文" : "🌐 EN Only";
+      const btn = document.getElementById("langToggleBtn");
+      if (btn) btn.textContent = label;
+      const loginBtn = document.getElementById("loginLangToggleBtn");
+      if (loginBtn) loginBtn.textContent = label;
+
+      setSyncStatus(isLocalFallback ? "local" : (db ? "online" : "connecting"));
+      renderRound1Matrix();
+      renderR1SentenceBuilder();
+      renderPeerWall();
+      renderRound2Matrix();
+      renderReflectionTags();
+      renderR2SentenceBuilder();
+      renderVisibleGrowthCard();
+      renderQuiz();
+      renderFlowchartBank();
+      renderFlowchartSlots();
+      renderAiStarters();
+      renderAiChatMessages();
+    }
+
+    function toggleLanguage() {
+      isBilingual = !isBilingual;
+      applyLanguage();
+    }
+
+    // ==================== FIREBASE MULTI-REGION AUTO-PROBE ====================
+    async function initFirebaseWithProbe() {
+      setSyncStatus("connecting");
+      const savedUrl = localStorage.getItem("sci_custom_db_url");
+      const urls = savedUrl ? [savedUrl, ...CANDIDATE_DB_URLS] : [...CANDIDATE_DB_URLS];
+
+      for (const url of urls) {
+        try {
+          const resp = await fetch(`${url}/lessons.json?shallow=true`);
+          if (resp.ok) {
+            activeDbUrl = url;
+            const cfg = { ...FIREBASE_BASE_CONFIG, databaseURL: url };
+            if (!firebase.apps.length) firebase.initializeApp(cfg);
+            db = firebase.database();
+            db.ref(`lessons/${LESSON_ID}`).on("value", snap => {
+              lessonData = snap.val() || {};
+              onLessonDataUpdated();
+            });
+            setSyncStatus("online");
+            return;
+          }
+          if (resp.status === 401 || resp.status === 403) {
+            activateLocalFallback(`HTTP ${resp.status} (Check Firebase /lessons rules)`);
+            return;
+          }
+        } catch (err) {
+          // Try next candidate URL
+        }
+      }
+      activateLocalFallback("Offline / Database unreachable — using local cross-tab sync.");
+    }
+
+    function setSyncStatus(mode) {
+      const dot = document.getElementById("syncDot");
+      const lbl = document.getElementById("syncLabel");
+      if (!dot || !lbl) return;
+      if (mode === "online") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-emerald-400 pulse-ring";
+        lbl.textContent = t("Cloud Sync Active", "Cloud Sync Active｜雲端同步");
+      } else if (mode === "local") {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-amber-400";
+        lbl.textContent = t("Local Sync Mode", "Local Sync｜本機同步");
+      } else {
+        dot.className = "w-2.5 h-2.5 rounded-full bg-sky-400 animate-pulse";
+        lbl.textContent = "Connecting...";
+      }
+    }
+
+    function activateLocalFallback(reason) {
+      isLocalFallback = true;
+      setSyncStatus("local");
+      loadLocalFallback();
+      window.addEventListener("storage", e => {
+        if (e.key === LOCAL_STORAGE_KEY) {
+          loadLocalFallback();
+        }
+      });
+      document.getElementById("diagDetails").innerHTML = `<div class="text-amber-800 font-bold">Fallback Mode Active</div><div>${escHtml(reason)}</div>`;
+    }
+
+    function loadLocalFallback() {
+      try {
+        lessonData = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || "{}");
+      } catch {
+        lessonData = {};
+      }
+      onLessonDataUpdated();
+    }
+
+    async function writePath(relPath, value) {
+      if (!isLocalFallback && db) {
+        await db.ref(`lessons/${LESSON_ID}/${relPath}`).set(value);
+        return;
+      }
+      const parts = relPath.split("/").filter(Boolean);
+      let ref = lessonData;
+      for (let i = 0; i < parts.length - 1; i++) {
+        if (!ref[parts[i]] || typeof ref[parts[i]] !== "object") ref[parts[i]] = {};
+        ref = ref[parts[i]];
+      }
+      if (value === null) delete ref[parts[parts.length - 1]];
+      else ref[parts[parts.length - 1]] = value;
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(lessonData));
+      onLessonDataUpdated();
+    }
+
+    function openDiagModal() {
+      const box = document.getElementById("diagDetails");
+      box.innerHTML = `
+        <div><strong>Status:</strong> ${isLocalFallback ? "Local Fallback" : "Firebase Connected"}</div>
+        <div><strong>Active DB URL:</strong> ${escHtml(activeDbUrl || "None")}</div>
+        <div><strong>Lesson ID:</strong> <code>${LESSON_ID}</code></div>
+      `;
+      document.getElementById("diagModal").classList.remove("hidden");
+    }
+
+    function copyRulesJson() {
+      const json = JSON.stringify({ rules: { lessons: { ".read": true, ".write": true } } }, null, 2);
+      navigator.clipboard.writeText(json).then(() => showToast("Copied Firebase /lessons rules JSON!"));
+    }
+
+    async function testCustomDbUrl() {
+      const url = document.getElementById("customDbUrlInput").value.trim().replace(/\/$/, "");
+      if (!url) return;
+      try {
+        const r = await fetch(`${url}/lessons.json?shallow=true`);
+        if (r.ok) {
+          localStorage.setItem("sci_custom_db_url", url);
+          showToast("✅ Connected! Reloading...");
+          setTimeout(() => location.reload(), 800);
+        } else {
+          showToast(`Error HTTP ${r.status}`);
+        }
+      } catch {
+        showToast("URL unreachable.");
+      }
+    }
+
+    // ==================== DATA UPDATE LIFECYCLE ====================
+    function onLessonDataUpdated() {
+      refreshLoginGroupOptions();
+      loadExistingGroupIntoDraftsIfEmpty();
+      syncStudentControls();
+      renderPeerWall();
+      renderVisibleGrowthCard();
+      renderAiChatMessages();
+      if (isTeacherView) renderTeacherPanel();
+    }
+
+    function getMyGroupData() {
+      return lessonData?.[student.className]?.groups?.[student.groupId] || null;
+    }
+
+    function loadExistingGroupIntoDraftsIfEmpty() {
+      if (loadedInitialDraft) return;
+      const gd = getMyGroupData();
+      if (!gd) return;
+      if (gd.round1?.obs) draftR1Obs = { ...draftR1Obs, ...gd.round1.obs };
+      if (gd.round1?.conc) draftR1Conc = { ...draftR1Conc, ...gd.round1.conc };
+      if (gd.round1?.slots) draftR1Slots = { ...draftR1Slots, ...gd.round1.slots };
+      if (gd.round2?.obs) draftR2Obs = { ...draftR2Obs, ...gd.round2.obs };
+      if (gd.round2?.conc) draftR2Conc = { ...draftR2Conc, ...gd.round2.conc };
+      if (gd.round2?.slots) draftR2Slots = { ...draftR2Slots, ...gd.round2.slots };
+      if (gd.growthMode) draftGrowthMode = gd.growthMode;
+      if (Array.isArray(gd.reflectionTags)) draftRefTags = [...gd.reflectionTags];
+      if (gd.flowchartSlots) flowSlots = { ...flowSlots, ...gd.flowchartSlots };
+      loadedInitialDraft = true;
+      renderRound1Matrix();
+      renderR1SentenceBuilder();
+      setGrowthMode(draftGrowthMode, true);
+      renderRound2Matrix();
+      renderR2SentenceBuilder();
+      renderFlowchartBank();
+      renderFlowchartSlots();
+    }
+
+    // ==================== STUDENT LOGIN ====================
+    function refreshLoginGroupOptions() {
+      const cls = document.getElementById("loginClass").value || student.className;
+      const ctrl = getClassControl(cls);
+      const sel = document.getElementById("loginGroup");
+      const currentVal = Number(sel.value) || student.groupId;
+      let html = "";
+      for (let g = 1; g <= ctrl.groupCount; g++) {
+        html += `<option value="${g}" ${g === currentVal ? "selected" : ""}>Group ${g}</option>`;
+      }
+      sel.innerHTML = html;
+      document.getElementById("loginGroupCountHint").textContent = `(${ctrl.groupCount} groups in ${cls})`;
+    }
+
+    function openLoginModal() {
+      document.getElementById("loginClass").value = student.className;
+      refreshLoginGroupOptions();
+      document.getElementById("loginGroup").value = student.groupId;
+      document.getElementById("loginClassNo").value = student.classNo;
+      document.getElementById("loginModal").classList.remove("hidden");
+    }
+
+    function confirmStudentLogin() {
+      const cls = document.getElementById("loginClass").value;
+      const grp = Number(document.getElementById("loginGroup").value);
+      const no = document.getElementById("loginClassNo").value.trim();
+      if (!no || Number(no) < 1 || Number(no) > 40) {
+        showToast(t("Please enter your Class No. (1–40).", "請輸入有效學號 (1–40)。"));
+        return;
+      }
+      student = { className: cls, groupId: grp, classNo: String(Number(no)) };
+      localStorage.setItem("f2ni_class", cls);
+      localStorage.setItem("f2ni_group", String(grp));
+      localStorage.setItem("f2ni_classNo", student.classNo);
+      loadedInitialDraft = false;
+      closeModal("loginModal");
+      updateStudentIdentityBadge();
+      onLessonDataUpdated();
+      renderQuiz();
+    }
+
+    function updateStudentIdentityBadge() {
+      const btn = document.getElementById("studentBadgeBtn");
+      btn.classList.remove("hidden");
+      document.getElementById("studentBadgeText").textContent = `${student.className} · G${student.groupId} · #${student.classNo}`;
+    }
+
+    // ==================== STUDENT PACING & NAVIGATION ====================
+    function syncStudentControls() {
+      const ctrl = getClassControl(student.className);
+      const gd = getMyGroupData();
+      const quizDone = Boolean(lessonData?.[student.className]?.quizzes?.[student.classNo]);
+
+      // Pause overlay (Student only)
+      const pauseEl = document.getElementById("pauseOverlay");
+      if (!isTeacherView && ctrl.paused) pauseEl.classList.remove("hidden");
+      else pauseEl.classList.add("hidden");
+
+      // Focus prompt banner
+      const banner = document.getElementById("focusPromptBanner");
+      if (ctrl.focusPrompt) {
+        banner.classList.remove("hidden");
+        document.getElementById("focusPromptText").textContent = ctrl.focusPrompt;
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      // AI Coach Button visibility
+      const aiBtn = document.getElementById("topAiBtn");
+      if (!isTeacherView && ctrl.aiTutorUnlocked) aiBtn.classList.remove("hidden");
+      else aiBtn.classList.add("hidden");
+
+      // Step locks & completion checkmarks
+      const done1 = document.getElementById("doneIcon1");
+      if (done1) done1.textContent = gd?.round1 ? "✅" : "";
+      [2, 3, 4, 5].forEach(s => {
+        const unlocked = ctrl[`step${s}Unlocked`];
+        let badge = unlocked ? "🔓" : "🔒";
+        if (s === 3 && gd?.round2) badge = "✅";
+        if (s === 4 && quizDone) badge = "✅";
+        if (s === 5 && gd?.flowchartDone) badge = "✅";
+        document.getElementById(`lockIcon${s}`).textContent = badge;
+      });
+    }
+
+    function switchStudentStep(step, force = false) {
+      const ctrl = getClassControl(student.className);
+      if (!force && step > 1 && !ctrl[`step${step}Unlocked`]) {
+        showToast(t(`Step ${step} is locked by your teacher for now.`, `步驟 ${step} 目前由老師鎖定中。`));
+        return;
+      }
+      currentStep = step;
+      for (let s = 1; s <= 5; s++) {
+        document.getElementById(`stepView${s}`).classList.toggle("hidden", s !== step);
+        const nav = document.getElementById(`navStep${s}`);
+        if (s === step) {
+          nav.className = "step-pill touch-btn rounded-xl px-3 py-2.5 text-left border-2 border-indigo-600 bg-indigo-600 text-white shadow-sm" + (s === 5 ? " col-span-2 sm:col-span-1" : "");
+        } else {
+          nav.className = "step-pill touch-btn rounded-xl px-3 py-2.5 text-left border-2 border-slate-200 bg-white text-slate-700 hover:border-indigo-300" + (s === 5 ? " col-span-2 sm:col-span-1" : "");
+        }
+      }
+      if (step === 2) renderPeerWall();
+      if (step === 3) { renderRound2Matrix(); renderR2SentenceBuilder(); renderVisibleGrowthCard(); }
+      if (step === 4) renderQuiz();
+      if (step === 5) { renderFlowchartBank(); renderFlowchartSlots(); }
+    }
+
+    // ==================== STEP 1: ROUND 1 (ACID ONLY) ====================
+    function renderR1ProgressBar() {
+      const bar = document.getElementById("r1ProgressBar");
+      if (!bar) return;
+      const obsDone = EXTRACTS.filter(e => draftR1Obs[e.key]).length;
+      const concDone = EXTRACTS.filter(e => draftR1Conc[e.key]).length;
+      const slotsDone = [1, 2, 3, 4, 5, 6].filter(s => draftR1Slots[s]).length;
+
+      const pill = (ok, txt) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${ok ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-white border-slate-200 text-slate-600'}">${ok ? "✅" : "⏳"} ${escHtml(txt)}</span>`;
+      bar.innerHTML = [
+        pill(obsDone === 3, `${t("1. Acid Colour", "1. 測酸顏色")} (${obsDone}/3)`),
+        `<span class="text-slate-300">→</span>`,
+        pill(concDone === 3, `${t("2. Conclusion", "2. 推論")} (${concDone}/3)`),
+        `<span class="text-slate-300">→</span>`,
+        pill(slotsDone === 6, `${t("3. Sentences", "3. 句子")} (${slotsDone}/6)`),
+        `<span class="text-slate-300">→</span>`,
+        pill(Boolean(getMyGroupData()?.round1), t("4. Submit", "4. 提交"))
+      ].join("");
+    }
+
+    function renderRound1Matrix() {
+      const box = document.getElementById("round1Matrix");
+      if (!box) return;
+      renderR1ProgressBar();
+      box.innerHTML = EXTRACTS.map(ex => {
+        const obs = draftR1Obs[ex.key];
+        const conc = draftR1Conc[ex.key];
+        return `
+          <div class="rounded-2xl border-2 ${ex.cardTone} p-4 flex flex-col justify-between space-y-3 shadow-sm">
+            <div>
+              <!-- Extract Header with Starting Colour Dot -->
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-2xl shrink-0">${ex.icon}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-extrabold text-slate-900 truncate">${escHtml(t(ex.en, ex.bi))}</div>
+                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 mt-0.5">
+                      <span class="drop-orb ${ex.orbCls} w-3.5 h-3.5"></span>
+                      <span>${escHtml(t(ex.origEn, ex.origBi))}</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold shrink-0 ${ex.badgeBg}">${ex.key}</span>
+              </div>
+
+              <!-- Live Spot-Plate Visual Preview -->
+              ${renderR1SpotPlateHtml(ex, obs)}
+
+              <!-- Part 1: Colour Observation Buttons -->
+              <div class="text-xs font-extrabold text-rose-800 mb-1.5 flex items-center gap-1">
+                <span>① 👀</span>
+                <span>${escHtml(t("Tap Colour in ACID:", "Tap Colour in ACID｜點選在酸中的顏色："))}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${OBS_OPTIONS.map(o => renderObsButtonHtml(ex, o, obs, "setR1Obs")).join("")}
+              </div>
+            </div>
+
+            <!-- Part 2: Round 1 Conclusion Buttons -->
+            <div class="pt-2.5 border-t border-slate-200/90">
+              <div class="text-xs font-extrabold text-indigo-900 mb-1.5 flex items-center gap-1">
+                <span>② 💭</span>
+                <span>${escHtml(t("Round 1 Conclusion:", "Round 1 Conclusion｜第一輪結論："))}</span>
+              </div>
+              <div class="grid grid-cols-1 gap-1.5">
+                ${R1_CONC_OPTIONS.map(c => {
+                  const isSel = conc === c.id;
+                  return `
+                    <button onclick="setR1Conc('${ex.key}','${c.id}')"
+                            class="touch-btn w-full rounded-xl px-3 py-2 text-xs font-bold border-2 text-left flex items-center justify-between gap-2 ${isSel ? c.activeCls + ' shadow-sm' : 'bg-white border-slate-200 text-slate-800 ' + c.idleHover}">
+                      <span class="flex items-center gap-2">
+                        <span class="text-sm">${c.icon}</span>
+                        <span>${escHtml(t(c.en, c.bi))}</span>
+                      </span>
+                      <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black ${isSel ? 'bg-white/25' : 'text-transparent'}">✓</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setR1Obs(key, val) { draftR1Obs[key] = val; renderRound1Matrix(); }
+    function setR1Conc(key, val) { draftR1Conc[key] = val; renderRound1Matrix(); }
+
+    // Round 1 Sentence Builder
+    function getR1ChipObj(chipId) {
+      return R1_CHIPS.find(c => c.id === chipId) || null;
+    }
+
+    function getR1ChipDisplayHtml(chipId) {
+      const c = getR1ChipObj(chipId);
+      if (!c) return "";
+      return `<span class="inline-flex items-center gap-1.5"><span>${c.icon}</span><span>${escHtml(t(c.en, c.bi))}</span></span>`;
+    }
+
+    function buildR1SentenceText() {
+      const lines = EXTRACTS.map((ex, idx) => {
+        const sObs = R1_CHIPS.find(c => c.id === draftR1Slots[idx * 2 + 1])?.en || "___";
+        const sConc = R1_CHIPS.find(c => c.id === draftR1Slots[idx * 2 + 2])?.en || "___";
+        return `${ex.en} ${sObs}, so ${sConc}.`;
+      });
+      return lines.join("\n");
+    }
+
+    function formatReasoningLinesHtml(text) {
+      if (!text) return `<span class="text-slate-400">—</span>`;
+      return text.split("\n").map(line => {
+        let icon = "•";
+        if (line.startsWith("Red Cabbage")) icon = "🥬";
+        else if (line.startsWith("Blueberry Skin")) icon = "🫐";
+        else if (line.startsWith("Carrot")) icon = "🥕";
+        return `<div class="py-0.5 flex items-start gap-1.5"><span class="shrink-0">${icon}</span><span>${escHtml(line)}</span></div>`;
+      }).join("");
+    }
+
+    function renderR1SentenceBuilder() {
+      const bank = document.getElementById("r1ChipBank");
+      const rows = document.getElementById("r1SentenceRows");
+      const hint = document.getElementById("r1ActiveHint");
+      if (!bank || !rows) return;
+      renderR1ProgressBar();
+
+      bank.innerHTML = R1_CHIPS.map(c => `
+        <button draggable="true"
+                ondragstart="handleR1DragStart(event,'${c.id}')"
+                onclick="selectR1Chip('${c.id}')"
+                class="drag-chip touch-btn px-3 py-1.5 rounded-xl border-2 text-xs font-bold inline-flex items-center gap-1.5 ${selectedR1Chip === c.id ? 'bg-indigo-600 text-white border-indigo-800 ring-2 ring-indigo-300 shadow-sm' : 'bg-indigo-50 text-indigo-950 border-indigo-200 hover:bg-indigo-100'}">
+          <span>${c.icon}</span>
+          <span>${escHtml(t(c.en, c.bi))}</span>
+        </button>
+      `).join("");
+
+      if (hint) {
+        if (selectedR1Chip) {
+          const sel = getR1ChipObj(selectedR1Chip);
+          hint.classList.remove("hidden");
+          hint.innerHTML = `<span>👇 ${escHtml(t("Now tap any glowing box below to place:", "現在點選下方發光空格以填入："))} "${sel.icon} ${escHtml(t(sel.en, sel.bi))}"</span><button onclick="selectR1Chip('${selectedR1Chip}')" class="px-2 py-0.5 rounded bg-white/20 text-[11px]">✕</button>`;
+        } else {
+          hint.classList.add("hidden");
+        }
+      }
+
+      rows.innerHTML = EXTRACTS.map((ex, idx) => {
+        const slotA = idx * 2 + 1;
+        const slotB = idx * 2 + 2;
+        const valA = draftR1Slots[slotA];
+        const valB = draftR1Slots[slotB];
+        const pulseA = selectedR1Chip && !valA ? "slot-pulse bg-indigo-50/70" : "";
+        const pulseB = selectedR1Chip && !valB ? "slot-pulse bg-purple-50/70" : "";
+        return `
+          <div class="rounded-xl bg-white border border-indigo-100 p-3 flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+            <span class="px-2.5 py-1 rounded-lg ${ex.badgeBg} font-extrabold inline-flex items-center gap-1.5">
+              <span class="drop-orb ${ex.orbCls} w-3.5 h-3.5"></span>
+              <span>${ex.icon} ${escHtml(t(ex.en, ex.bi))}</span>
+            </span>
+            <div onclick="handleR1SlotTap(${slotA})" ondragover="handleR1DragOver(event)" ondragleave="handleR1DragLeave(event)" ondrop="handleR1Drop(event,${slotA})"
+                 class="drop-slot inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-dashed cursor-pointer ${valA ? 'border-indigo-500 bg-indigo-50 text-indigo-950' : 'border-slate-300 bg-slate-50 text-slate-400 ' + pulseA}">
+              ${valA ? `${getR1ChipDisplayHtml(valA)} <span class="text-indigo-400 text-[11px] ml-1">✕</span>` : escHtml(t("Tap / Drop blank 1", "點選／拖放空格 1"))}
+            </div>
+            <span>, so</span>
+            <div onclick="handleR1SlotTap(${slotB})" ondragover="handleR1DragOver(event)" ondragleave="handleR1DragLeave(event)" ondrop="handleR1Drop(event,${slotB})"
+                 class="drop-slot inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-dashed cursor-pointer ${valB ? 'border-purple-500 bg-purple-50 text-purple-950' : 'border-slate-300 bg-slate-50 text-slate-400 ' + pulseB}">
+              ${valB ? `${getR1ChipDisplayHtml(valB)} <span class="text-purple-400 text-[11px] ml-1">✕</span>` : escHtml(t("Tap / Drop blank 2", "點選／拖放空格 2"))}
+            </div>
+            <span>.</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleR1DragStart(e, chipId) { e.dataTransfer.setData("text/plain", chipId); selectedR1Chip = chipId; }
+    function handleR1DragOver(e) { e.preventDefault(); e.currentTarget.classList.add("drag-over"); }
+    function handleR1DragLeave(e) { e.currentTarget.classList.remove("drag-over"); }
+    function handleR1Drop(e, slotNum) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      const chipId = e.dataTransfer.getData("text/plain") || selectedR1Chip;
+      if (chipId) { draftR1Slots[slotNum] = chipId; selectedR1Chip = null; renderR1SentenceBuilder(); }
+    }
+    function selectR1Chip(chipId) { selectedR1Chip = (selectedR1Chip === chipId ? null : chipId); renderR1SentenceBuilder(); }
+    function handleR1SlotTap(slotNum) {
+      if (selectedR1Chip) { draftR1Slots[slotNum] = selectedR1Chip; selectedR1Chip = null; }
+      else if (draftR1Slots[slotNum]) { draftR1Slots[slotNum] = ""; }
+      renderR1SentenceBuilder();
+    }
+    function resetR1SentenceBuilder() { draftR1Slots = { 1: "", 2: "", 3: "", 4: "", 5: "", 6: "" }; selectedR1Chip = null; renderR1SentenceBuilder(); }
+
+    async function submitRound1() {
+      const missingObs = EXTRACTS.some(ex => !draftR1Obs[ex.key]);
+      const missingConc = EXTRACTS.some(ex => !draftR1Conc[ex.key]);
+      const missingSlots = [1, 2, 3, 4, 5, 6].some(s => !draftR1Slots[s]);
+      if (missingObs || missingConc) {
+        showToast(t("Please select Acid colour and conclusion for all 3 extracts!", "請先完成所有 3 種植物汁液的酸測試觀察及結論！"));
+        return;
+      }
+      if (missingSlots) {
+        showToast(t("Please fill all 6 blanks in the sentence builder!", "請填滿下方推論句的 6 個空格！"));
+        return;
+      }
+      const existing = getMyGroupData() || {};
+      const payload = {
+        ...existing,
+        round1: {
+          obs: { ...draftR1Obs },
+          conc: { ...draftR1Conc },
+          slots: { ...draftR1Slots },
+          reasoning: buildR1SentenceText(),
+          ts: Date.now()
+        }
+      };
+      await writePath(`${student.className}/groups/${student.groupId}`, payload);
+      document.getElementById("r1SubmitStatus").textContent = t("✅ Round 1 saved to Cloud!", "✅ 第一輪已同步至雲端！");
+      showToast(t("✅ Round 1 submitted! Wait for Step 2 Peer Wall.", "✅ 第一輪已提交！請等待老師開放同儕牆。"));
+      renderR1ProgressBar();
+      syncStudentControls();
+    }
+
+    // ==================== STEP 2: PEER REVIEW WALL ====================
+    function renderPeerWall() {
+      const grid = document.getElementById("peerWallGrid");
+      if (!grid) return;
+      const ctrl = getClassControl(student.className);
+      const gMap = lessonData?.[student.className]?.groups || {};
+      const prMap = lessonData?.[student.className]?.peerReviews || {};
+
+      let submittedCount = 0;
+      let cards = "";
+      for (let g = 1; g <= ctrl.groupCount; g++) {
+        const gd = gMap[g];
+        if (gd?.round1) submittedCount++;
+        const pr = prMap[g] || {};
+        const likes = Number(pr.likes) || 0;
+        const matchYes = Number(pr.matchYes) || 0;
+        const matchNo = Number(pr.matchNo) || 0;
+        const comments = Array.isArray(pr.comments) ? pr.comments : Object.values(pr.comments || {});
+        const isMe = g === student.groupId;
+
+        cards += `
+          <div class="rounded-2xl border-2 ${isMe ? 'border-indigo-400 bg-indigo-50/30' : 'border-slate-200 bg-white'} p-4 flex flex-col justify-between space-y-3 shadow-sm">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <div class="font-extrabold text-sm text-slate-900">
+                  ${escHtml(getGroupDisplayName(g, ctrl.anonymousMode))}
+                  ${isMe ? `<span class="ml-1 px-1.5 py-0.5 rounded bg-indigo-600 text-white text-[10px]">${escHtml(t("You", "本組"))}</span>` : ""}
+                </div>
+                <button onclick="likePeerGroup(${g})" class="px-2.5 py-1 rounded-full bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-extrabold border border-rose-200">
+                  👍 ${likes}
+                </button>
+              </div>
+
+              ${gd?.round1 ? `
+                <div class="space-y-1.5 text-xs bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+                  ${EXTRACTS.map(ex => `
+                    <div class="flex flex-wrap items-center justify-between gap-1">
+                      <span class="font-bold text-slate-700 inline-flex items-center gap-1">
+                        <span>${ex.icon}</span>
+                        <span>${escHtml(t(ex.en, ex.bi))}</span>
+                      </span>
+                      <div class="flex flex-wrap items-center gap-1">
+                        ${obsBadgeHtml(gd.round1.obs?.[ex.key], ex.key)}
+                        ${concBadgeHtml(gd.round1.conc?.[ex.key])}
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+                <div class="text-xs text-slate-700 bg-indigo-50/50 rounded-xl p-2.5 border border-indigo-100 leading-relaxed">
+                  ${formatReasoningLinesHtml(gd.round1.reasoning)}
+                </div>
+
+                <!-- Evidence-Match Check -->
+                <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-2.5">
+                  <div class="text-[11px] font-extrabold text-amber-950 mb-1.5">
+                    🔍 ${escHtml(t("Does conclusion match Acid evidence?", "Does conclusion match Acid evidence?｜結論與酸的觀察吻合嗎？"))}
+                  </div>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <button onclick="voteSentenceMatch(${g},'yes')" class="touch-btn rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 text-[11px] font-extrabold px-2 py-1.5">
+                      ✅ ${escHtml(t("Matches", "Matches｜吻合"))} (${matchYes})
+                    </button>
+                    <button onclick="voteSentenceMatch(${g},'no')" class="touch-btn rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-900 text-[11px] font-extrabold px-2 py-1.5">
+                      ⚠️ ${escHtml(t("Doesn't Match", "Doesn't Match｜不吻合"))} (${matchNo})
+                    </button>
+                  </div>
+                </div>
+              ` : `<div class="text-xs text-slate-400 italic py-6 text-center">${escHtml(t("Waiting for Round 1 submission...", "等待提交第一輪結果..."))}</div>`}
+            </div>
+
+            ${gd?.round1 ? `
+              <div class="pt-2 border-t border-slate-100 space-y-2">
+                <div class="flex flex-wrap gap-1">
+                  ${PEER_QUICK_CHIPS.map(ch => `
+                    <button onclick="postPeerComment(${g}, '${(ch.icon + " " + ch.en).replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-full bg-slate-100 hover:bg-indigo-100 text-[10px] font-bold text-slate-700">
+                      ${ch.icon} ${escHtml(t(ch.en, ch.bi))}
+                    </button>
+                  `).join("")}
+                </div>
+                <div class="flex gap-1.5">
+                  <input id="peerInput_${g}" type="text" placeholder="${escHtml(t("Add kind feedback...", "輸入友善建議..."))}"
+                         class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+                  <button onclick="submitPeerInput(${g})" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-bold">Send</button>
+                </div>
+                ${comments.length ? `
+                  <div class="max-h-24 overflow-y-auto space-y-1">
+                    ${comments.slice(-4).map(c => `
+                      <div class="text-[11px] bg-slate-50 rounded-lg px-2 py-1 text-slate-700">
+                        <span class="font-bold text-indigo-700">G${escHtml(c.fromGroup)}:</span> ${escHtml(c.text)}
+                      </div>
+                    `).join("")}
+                  </div>
+                ` : ""}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }
+      grid.innerHTML = cards;
+      document.getElementById("peerSubmittedCount").textContent = `${submittedCount}/${ctrl.groupCount}`;
+    }
+
+    async function likePeerGroup(targetGroupId) {
+      const cur = Number(lessonData?.[student.className]?.peerReviews?.[targetGroupId]?.likes) || 0;
+      await writePath(`${student.className}/peerReviews/${targetGroupId}/likes`, cur + 1);
+    }
+
+    async function voteSentenceMatch(targetGroupId, verdict) {
+      const key = verdict === "yes" ? "matchYes" : "matchNo";
+      const cur = Number(lessonData?.[student.className]?.peerReviews?.[targetGroupId]?.[key]) || 0;
+      await writePath(`${student.className}/peerReviews/${targetGroupId}/${key}`, cur + 1);
+      showToast(t("Evidence check recorded!", "已記錄證據核對！"));
+    }
+
+    async function postPeerComment(targetGroupId, text) {
+      const clean = String(text || "").trim();
+      if (!clean) return;
+      const existing = lessonData?.[student.className]?.peerReviews?.[targetGroupId]?.comments || [];
+      const arr = Array.isArray(existing) ? [...existing] : Object.values(existing);
+      arr.push({ fromGroup: student.groupId, text: clean, ts: Date.now() });
+      await writePath(`${student.className}/peerReviews/${targetGroupId}/comments`, arr);
+    }
+
+    function submitPeerInput(g) {
+      const inp = document.getElementById(`peerInput_${g}`);
+      if (!inp || !inp.value.trim()) return;
+      postPeerComment(g, inp.value.trim());
+      inp.value = "";
+    }
+
+    // ==================== STEP 3: ROUND 2 (ALKALI) & VISIBLE GROWTH ====================
+    function renderR2ProgressBar() {
+      const bar = document.getElementById("r2ProgressBar");
+      if (!bar) return;
+      const obsDone = EXTRACTS.filter(e => draftR2Obs[e.key]).length;
+      const concDone = EXTRACTS.filter(e => draftR2Conc[e.key]).length;
+      const slotsDone = [1, 2, 3, 4, 5, 6].filter(s => draftR2Slots[s]).length;
+
+      const pill = (ok, txt) => `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border ${ok ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-white border-slate-200 text-slate-600'}">${ok ? "✅" : "⏳"} ${escHtml(txt)}</span>`;
+      bar.innerHTML = [
+        pill(true, draftGrowthMode === "revise" ? t("1. Mode B (Revise)", "1. 模式 B 修正") : t("1. Mode A (Confirm)", "1. 模式 A 確認")),
+        `<span class="text-slate-300">→</span>`,
+        pill(obsDone === 3, `${t("2. Alkali Colour", "2. 測鹼顏色")} (${obsDone}/3)`),
+        `<span class="text-slate-300">→</span>`,
+        pill(concDone === 3, `${t("3. Final Conclusion", "3. 最終結論")} (${concDone}/3)`),
+        `<span class="text-slate-300">→</span>`,
+        pill(slotsDone === 6, `${t("4. Sentences", "4. 句子")} (${slotsDone}/6)`),
+        `<span class="text-slate-300">→</span>`,
+        pill(Boolean(getMyGroupData()?.round2), t("5. Growth Card", "5. 成長卡"))
+      ].join("");
+    }
+
+    function setGrowthMode(mode, silent = false) {
+      draftGrowthMode = mode;
+      const cBtn = document.getElementById("modeConfirmBtn");
+      const rBtn = document.getElementById("modeReviseBtn");
+      const cDot = document.getElementById("modeConfirmDot");
+      const rDot = document.getElementById("modeReviseDot");
+      const tagBox = document.getElementById("reflectionTagBox");
+      if (mode === "confirm") {
+        cBtn.className = "touch-btn rounded-xl p-3 text-left border-2 border-emerald-500 bg-emerald-50 flex items-start gap-2.5";
+        rBtn.className = "touch-btn rounded-xl p-3 text-left border-2 border-slate-200 bg-white flex items-start gap-2.5";
+        if (cDot) cDot.className = "mt-0.5 w-5 h-5 rounded-full bg-emerald-600 text-white text-[11px] font-black flex items-center justify-center shrink-0";
+        if (rDot) rDot.className = "mt-0.5 w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent text-[11px] font-black flex items-center justify-center shrink-0";
+        tagBox.classList.add("hidden");
+      } else {
+        cBtn.className = "touch-btn rounded-xl p-3 text-left border-2 border-slate-200 bg-white flex items-start gap-2.5";
+        rBtn.className = "touch-btn rounded-xl p-3 text-left border-2 border-indigo-500 bg-indigo-50 flex items-start gap-2.5";
+        if (cDot) cDot.className = "mt-0.5 w-5 h-5 rounded-full border-2 border-slate-300 bg-white text-transparent text-[11px] font-black flex items-center justify-center shrink-0";
+        if (rDot) rDot.className = "mt-0.5 w-5 h-5 rounded-full bg-indigo-600 text-white text-[11px] font-black flex items-center justify-center shrink-0";
+        tagBox.classList.remove("hidden");
+        renderReflectionTags();
+      }
+      renderR2ProgressBar();
+      if (!silent) showToast(mode === "confirm" ? t("Mode A selected: Round 1 kept intact.", "已選模式 A：保留第一輪記錄。") : t("Mode B selected: Tag your growth!", "已選模式 B：標記你們的成長！"));
+    }
+
+    function renderReflectionTags() {
+      const box = document.getElementById("reflectionTags");
+      if (!box) return;
+      box.innerHTML = REFLECTION_TAGS.map(tag => {
+        const active = draftRefTags.includes(tag.id);
+        return `
+          <button onclick="toggleReflectionTag('${tag.id}')"
+                  class="touch-btn px-3 py-1.5 rounded-full text-xs font-bold border-2 inline-flex items-center gap-1.5 ${active ? 'bg-indigo-600 text-white border-indigo-800' : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-300'}">
+            <span>${active ? "✓" : tag.icon}</span>
+            <span>${escHtml(t(tag.en, tag.bi))}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function toggleReflectionTag(id) {
+      if (draftRefTags.includes(id)) draftRefTags = draftRefTags.filter(x => x !== id);
+      else draftRefTags.push(id);
+      renderReflectionTags();
+    }
+
+    function renderRound2Matrix() {
+      const box = document.getElementById("round2Matrix");
+      if (!box) return;
+      renderR2ProgressBar();
+      const gd = getMyGroupData() || {};
+      box.innerHTML = EXTRACTS.map(ex => {
+        const r1Obs = gd.round1?.obs?.[ex.key] || draftR1Obs[ex.key];
+        const obs2 = draftR2Obs[ex.key];
+        const conc2 = draftR2Conc[ex.key];
+        return `
+          <div class="rounded-2xl border-2 border-emerald-200 bg-emerald-50/30 p-4 flex flex-col justify-between space-y-3 shadow-sm">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <span class="text-2xl shrink-0">${ex.icon}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-extrabold text-slate-900 truncate">${escHtml(t(ex.en, ex.bi))}</div>
+                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 mt-0.5">
+                      <span class="drop-orb ${ex.orbCls} w-3.5 h-3.5"></span>
+                      <span>${escHtml(t(ex.origEn, ex.origBi))}</span>
+                    </div>
+                  </div>
+                </div>
+                <span class="px-2 py-0.5 rounded-lg border text-xs font-extrabold shrink-0 ${ex.badgeBg}">${ex.key}</span>
+              </div>
+
+              <!-- Visual 3-Well Comparison Tray (Original | R1 Acid | R2 Alkali) -->
+              ${renderR2SpotPlateHtml(ex, r1Obs, obs2)}
+
+              <!-- Read-only Round 1 Acid badge reminder -->
+              <div class="rounded-xl bg-white border border-slate-200 px-2.5 py-1.5 mb-2.5 flex items-center justify-between text-[11px]">
+                <span class="font-bold text-slate-600">🧪 ${escHtml(t("R1 (Acid):", "R1 (Acid)｜酸："))}</span>
+                ${obsBadgeHtml(r1Obs, ex.key)}
+              </div>
+
+              <div class="text-xs font-extrabold text-teal-800 mb-1.5 flex items-center gap-1">
+                <span>② 👀</span>
+                <span>${escHtml(t("Tap Colour in ALKALI:", "Tap Colour in ALKALI｜點選在鹼中的顏色："))}</span>
+              </div>
+              <div class="space-y-1.5">
+                ${OBS_OPTIONS.map(o => renderObsButtonHtml(ex, o, obs2, "setR2Obs")).join("")}
+              </div>
+            </div>
+
+            <div class="pt-2.5 border-t border-emerald-200">
+              <div class="text-xs font-extrabold text-emerald-950 mb-1.5 flex items-center gap-1">
+                <span>③ 🏁</span>
+                <span>${escHtml(t("Final Conclusion:", "Final Conclusion｜最終結論："))}</span>
+              </div>
+              <div class="grid grid-cols-1 gap-1.5">
+                ${R2_CONC_OPTIONS.map(c => {
+                  const isSel = conc2 === c.id;
+                  return `
+                    <button onclick="setR2Conc('${ex.key}','${c.id}')"
+                            class="touch-btn w-full rounded-xl px-3 py-2 text-xs font-bold border-2 text-left flex items-center justify-between gap-2 ${isSel ? c.activeCls + ' shadow-sm' : 'bg-white border-slate-200 text-slate-800 ' + c.idleHover}">
+                      <span class="flex items-center gap-2">
+                        <span class="text-sm">${c.icon}</span>
+                        <span>${escHtml(t(c.en, c.bi))}</span>
+                      </span>
+                      <span class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-black ${isSel ? 'bg-white/25' : 'text-transparent'}">✓</span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function setR2Obs(key, val) { draftR2Obs[key] = val; renderRound2Matrix(); }
+    function setR2Conc(key, val) { draftR2Conc[key] = val; renderRound2Matrix(); }
+
+    // Round 2 Sentence Builder
+    function getR2ChipObj(chipId) {
+      return R2_CHIPS.find(c => c.id === chipId) || null;
+    }
+
+    function getR2ChipDisplayHtml(chipId) {
+      const c = getR2ChipObj(chipId);
+      if (!c) return "";
+      return `<span class="inline-flex items-center gap-1.5"><span>${c.icon}</span><span>${escHtml(t(c.en, c.bi))}</span></span>`;
+    }
+
+    function buildR2SentenceText() {
+      const lines = EXTRACTS.map((ex, idx) => {
+        const sObs = R2_CHIPS.find(c => c.id === draftR2Slots[idx * 2 + 1])?.en || "___";
+        const sConc = R2_CHIPS.find(c => c.id === draftR2Slots[idx * 2 + 2])?.en || "___";
+        return `${ex.en} ${sObs}, so ${sConc}.`;
+      });
+      return lines.join("\n");
+    }
+
+    function renderR2SentenceBuilder() {
+      const bank = document.getElementById("r2ChipBank");
+      const rows = document.getElementById("r2SentenceRows");
+      const hint = document.getElementById("r2ActiveHint");
+      if (!bank || !rows) return;
+      renderR2ProgressBar();
+
+      bank.innerHTML = R2_CHIPS.map(c => `
+        <button draggable="true"
+                ondragstart="handleR2DragStart(event,'${c.id}')"
+                onclick="selectR2Chip('${c.id}')"
+                class="drag-chip touch-btn px-3 py-1.5 rounded-xl border-2 text-xs font-bold inline-flex items-center gap-1.5 ${selectedR2Chip === c.id ? 'bg-emerald-600 text-white border-emerald-800 ring-2 ring-emerald-300 shadow-sm' : 'bg-emerald-50 text-emerald-950 border-emerald-200 hover:bg-emerald-100'}">
+          <span>${c.icon}</span>
+          <span>${escHtml(t(c.en, c.bi))}</span>
+        </button>
+      `).join("");
+
+      if (hint) {
+        if (selectedR2Chip) {
+          const sel = getR2ChipObj(selectedR2Chip);
+          hint.classList.remove("hidden");
+          hint.innerHTML = `<span>👇 ${escHtml(t("Now tap any glowing box below to place:", "現在點選下方發光空格以填入："))} "${sel.icon} ${escHtml(t(sel.en, sel.bi))}"</span><button onclick="selectR2Chip('${selectedR2Chip}')" class="px-2 py-0.5 rounded bg-white/20 text-[11px]">✕</button>`;
+        } else {
+          hint.classList.add("hidden");
+        }
+      }
+
+      rows.innerHTML = EXTRACTS.map((ex, idx) => {
+        const slotA = idx * 2 + 1;
+        const slotB = idx * 2 + 2;
+        const valA = draftR2Slots[slotA];
+        const valB = draftR2Slots[slotB];
+        const pulseA = selectedR2Chip && !valA ? "slot-pulse bg-emerald-50/70" : "";
+        const pulseB = selectedR2Chip && !valB ? "slot-pulse bg-teal-50/70" : "";
+        return `
+          <div class="rounded-xl bg-white border border-emerald-100 p-3 flex flex-wrap items-center gap-2 text-xs sm:text-sm font-bold text-slate-800">
+            <span class="px-2.5 py-1 rounded-lg ${ex.badgeBg} font-extrabold inline-flex items-center gap-1.5">
+              <span class="drop-orb ${ex.orbCls} w-3.5 h-3.5"></span>
+              <span>${ex.icon} ${escHtml(t(ex.en, ex.bi))}</span>
+            </span>
+            <div onclick="handleR2SlotTap(${slotA})" ondragover="handleR2DragOver(event)" ondragleave="handleR2DragLeave(event)" ondrop="handleR2Drop(event,${slotA})"
+                 class="drop-slot inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-dashed cursor-pointer ${valA ? 'border-emerald-500 bg-emerald-50 text-emerald-950' : 'border-slate-300 bg-slate-50 text-slate-400 ' + pulseA}">
+              ${valA ? `${getR2ChipDisplayHtml(valA)} <span class="text-emerald-400 text-[11px] ml-1">✕</span>` : escHtml(t("Tap / Drop blank 1", "點選／拖放空格 1"))}
+            </div>
+            <span>, so</span>
+            <div onclick="handleR2SlotTap(${slotB})" ondragover="handleR2DragOver(event)" ondragleave="handleR2DragLeave(event)" ondrop="handleR2Drop(event,${slotB})"
+                 class="drop-slot inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border-2 border-dashed cursor-pointer ${valB ? 'border-teal-500 bg-teal-50 text-teal-950' : 'border-slate-300 bg-slate-50 text-slate-400 ' + pulseB}">
+              ${valB ? `${getR2ChipDisplayHtml(valB)} <span class="text-teal-400 text-[11px] ml-1">✕</span>` : escHtml(t("Tap / Drop blank 2", "點選／拖放空格 2"))}
+            </div>
+            <span>.</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function handleR2DragStart(e, chipId) { e.dataTransfer.setData("text/plain", chipId); selectedR2Chip = chipId; }
+    function handleR2DragOver(e) { e.preventDefault(); e.currentTarget.classList.add("drag-over"); }
+    function handleR2DragLeave(e) { e.currentTarget.classList.remove("drag-over"); }
+    function handleR2Drop(e, slotNum) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      const chipId = e.dataTransfer.getData("text/plain") || selectedR2Chip;
+      if (chipId) { draftR2Slots[slotNum] = chipId; selectedR2Chip = null; renderR2SentenceBuilder(); }
+    }
+    function selectR2Chip(chipId) { selectedR2Chip = (selectedR2Chip === chipId ? null : chipId); renderR2SentenceBuilder(); }
+    function handleR2SlotTap(slotNum) {
+      if (selectedR2Chip) { draftR2Slots[slotNum] = selectedR2Chip; selectedR2Chip = null; }
+      else if (draftR2Slots[slotNum]) { draftR2Slots[slotNum] = ""; }
+      renderR2SentenceBuilder();
+    }
+    function resetR2SentenceBuilder() { draftR2Slots = { 1: "", 2: "", 3: "", 4: "", 5: "", 6: "" }; selectedR2Chip = null; renderR2SentenceBuilder(); }
+
+    async function submitRound2() {
+      const missingObs = EXTRACTS.some(ex => !draftR2Obs[ex.key]);
+      const missingConc = EXTRACTS.some(ex => !draftR2Conc[ex.key]);
+      const missingSlots = [1, 2, 3, 4, 5, 6].some(s => !draftR2Slots[s]);
+      if (missingObs || missingConc) {
+        showToast(t("Please select Alkali colour and final conclusion for all 3 extracts!", "請先完成所有 3 種植物汁液的鹼測試觀察及最終結論！"));
+        return;
+      }
+      if (missingSlots) {
+        showToast(t("Please fill all 6 blanks in the Round 2 sentence builder!", "請填滿最終結論句的 6 個空格！"));
+        return;
+      }
+      const existing = getMyGroupData() || {};
+      const payload = {
+        ...existing,
+        growthMode: draftGrowthMode,
+        reflectionTags: [...draftRefTags],
+        round2: {
+          obs: { ...draftR2Obs },
+          conc: { ...draftR2Conc },
+          slots: { ...draftR2Slots },
+          reasoning: buildR2SentenceText(),
+          ts: Date.now()
+        }
+      };
+      await writePath(`${student.className}/groups/${student.groupId}`, payload);
+      document.getElementById("r2SubmitStatus").textContent = t("✅ Round 2 saved! Check your Growth Card below.", "✅ 第二輪已提交！請查看下方成長見證卡。");
+      showToast(t("🌟 Round 2 & Growth Card saved!", "🌟 第二輪與成長見證卡已儲存！"));
+      renderVisibleGrowthCard();
+      renderR2ProgressBar();
+      syncStudentControls();
+    }
+
+    function renderVisibleGrowthCard() {
+      const card = document.getElementById("visibleGrowthCard");
+      const body = document.getElementById("growthCardBody");
+      const gd = getMyGroupData();
+      if (!gd?.round2) { card.classList.add("hidden"); return; }
+      card.classList.remove("hidden");
+
+      const modeBadge = gd.growthMode === "revise"
+        ? `<span class="px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-900 text-xs font-extrabold">🔄 ${escHtml(t("Brave Revision (v1 → v2)", "Brave Revision｜勇於修正 (v1 → v2)"))}</span>`
+        : `<span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-900 text-xs font-extrabold">✅ ${escHtml(t("Confirmed & Verified with Alkali", "Confirmed & Verified｜以鹼測試成功驗證"))}</span>`;
+
+      const tagPills = (gd.reflectionTags || []).map(tid => {
+        const tg = REFLECTION_TAGS.find(x => x.id === tid);
+        return tg ? `<span class="px-2 py-0.5 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-800 text-[11px] font-bold">${tg.icon} ${escHtml(t(tg.en, tg.bi))}</span>` : "";
+      }).join(" ");
+
+      const colourSummaryRows = EXTRACTS.map(ex => `
+        <div class="flex flex-wrap items-center justify-between gap-2 py-1.5 border-b last:border-b-0 border-slate-100 text-xs">
+          <span class="font-extrabold text-slate-800 inline-flex items-center gap-1.5">
+            <span class="drop-orb ${ex.orbCls} w-3.5 h-3.5"></span>
+            <span>${ex.icon} ${escHtml(t(ex.en, ex.bi))}</span>
+          </span>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-bold text-slate-400">🧪</span>
+            ${obsBadgeHtml(gd.round1?.obs?.[ex.key], ex.key)}
+            <span class="text-[10px] font-bold text-slate-400">🫧</span>
+            ${obsBadgeHtml(gd.round2?.obs?.[ex.key], ex.key)}
+            <span class="text-slate-300">→</span>
+            ${concBadgeHtml(gd.round2?.conc?.[ex.key])}
+          </div>
+        </div>
+      `).join("");
+
+      body.innerHTML = `
+        <div class="flex flex-wrap items-center gap-2">${modeBadge} ${tagPills}</div>
+        <div class="rounded-xl bg-white border border-emerald-200 px-3 py-2">${colourSummaryRows}</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="rounded-xl bg-white border border-slate-200 p-3">
+            <div class="text-xs font-extrabold text-slate-500 mb-1">🧪 ${escHtml(t("Round 1 (Acid Only) Thinking:", "Round 1 (Acid Only)｜第一輪思考："))}</div>
+            <div class="text-xs text-slate-700">${formatReasoningLinesHtml(gd.round1?.reasoning || "")}</div>
+          </div>
+          <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3">
+            <div class="text-xs font-extrabold text-emerald-800 mb-1">🫧 ${escHtml(t("Round 2 (Acid + Alkali) Final Conclusion:", "Round 2 (Acid + Alkali)｜第二輪最終結論："))}</div>
+            <div class="text-xs text-emerald-950 font-semibold">${formatReasoningLinesHtml(gd.round2?.reasoning || "")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== STEP 4: FINAL 5-MIN MASTERY QUIZ ====================
+    function renderQuiz() {
+      const box = document.getElementById("quizContainer");
+      if (!box) return;
+      const saved = lessonData?.[student.className]?.quizzes?.[student.classNo];
+      const submitted = Boolean(saved);
+
+      const badge = document.getElementById("quizScoreBadge");
+      const btn = document.getElementById("submitQuizBtn");
+      if (submitted) {
+        badge.classList.remove("hidden");
+        badge.textContent = `${t("Score:", "分數：")} ${saved.score}/${QUIZ_QUESTIONS.length}`;
+        btn.classList.add("hidden");
+      } else {
+        badge.classList.add("hidden");
+        btn.classList.remove("hidden");
+      }
+
+      box.innerHTML = QUIZ_QUESTIONS.map((q, idx) => {
+        const chosen = submitted ? saved.answers?.[idx] : draftQuizAns[idx];
+        const isCorrect = chosen === q.ans;
+        return `
+          <div class="rounded-2xl border-2 ${submitted ? (isCorrect ? 'border-emerald-300 bg-emerald-50/30' : 'border-rose-300 bg-rose-50/30') : 'border-slate-200 bg-slate-50/60'} p-4 space-y-2.5">
+            <div class="text-sm font-extrabold text-slate-900">${escHtml(t(q.qEn, q.qBi))}</div>
+            ${q.visualHtml ? `<div>${q.visualHtml()}</div>` : ""}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${Object.entries(q.options).map(([key, opt]) => {
+                let cls = "bg-white border-slate-200 text-slate-800 hover:border-purple-400";
+                if (submitted) {
+                  if (key === q.ans) cls = "bg-emerald-600 text-white border-emerald-700";
+                  else if (key === chosen) cls = "bg-rose-600 text-white border-rose-700";
+                  else cls = "bg-white border-slate-200 text-slate-400";
+                } else if (chosen === key) {
+                  cls = "bg-purple-600 text-white border-purple-800 shadow-sm";
+                }
+                const swatchStrip = opt.acidOrb ? `
+                  <div class="flex items-center gap-2 mt-1.5">
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/10 text-[10px]">🧪 <span class="drop-orb ${opt.acidOrb} w-3.5 h-3.5"></span></span>
+                    <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-black/10 text-[10px]">🫧 <span class="drop-orb ${opt.alkaliOrb} w-3.5 h-3.5"></span></span>
+                  </div>
+                ` : "";
+                return `
+                  <button ${submitted ? "disabled" : ""} onclick="selectQuizOption(${idx},'${key}')"
+                          class="touch-btn rounded-xl border-2 p-3 text-left text-xs font-bold flex items-start gap-2 ${cls}">
+                    <span class="px-1.5 py-0.5 rounded bg-black/10 font-extrabold shrink-0">${key}</span>
+                    <span class="min-w-0">
+                      <span class="block">${escHtml(t(opt.en, opt.bi))}</span>
+                      ${swatchStrip}
+                    </span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+            ${submitted ? `
+              <div class="text-xs font-semibold px-3 py-2 rounded-xl ${isCorrect ? 'bg-emerald-100 text-emerald-900' : 'bg-amber-100 text-amber-950'}">
+                ${isCorrect ? "✅ " : "💡 "}${escHtml(t(q.expEn, q.expBi))}
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function selectQuizOption(qIdx, key) { draftQuizAns[qIdx] = key; renderQuiz(); }
+
+    async function submitQuiz() {
+      if (Object.keys(draftQuizAns).length < QUIZ_QUESTIONS.length) {
+        showToast(t("Please answer all 4 questions first!", "請先完成所有 4 條題目！"));
+        return;
+      }
+      let score = 0;
+      QUIZ_QUESTIONS.forEach((q, idx) => { if (draftQuizAns[idx] === q.ans) score++; });
+      await writePath(`${student.className}/quizzes/${student.classNo}`, {
+        classNo: student.classNo,
+        groupId: student.groupId,
+        answers: { ...draftQuizAns },
+        score,
+        total: QUIZ_QUESTIONS.length,
+        ts: Date.now()
+      });
+      showToast(t(`🎉 Quiz submitted! Score: ${score}/${QUIZ_QUESTIONS.length}`, `🎉 已提交小測！分數：${score}/${QUIZ_QUESTIONS.length}`));
+      renderQuiz();
+      syncStudentControls();
+    }
+
+    // ==================== STEP 5: BONUS FLOWCHART BUILDER ====================
+    function renderFlowchartBank() {
+      const bank = document.getElementById("flowchartBank");
+      const hint = document.getElementById("flowActiveHint");
+      if (!bank) return;
+      const used = Object.values(flowSlots).filter(Boolean);
+      const remaining = FLOW_CHIPS.filter(c => !used.includes(c.id));
+
+      if (hint) {
+        if (selectedFlowChip) {
+          const sel = FLOW_CHIPS.find(c => c.id === selectedFlowChip);
+          hint.classList.remove("hidden");
+          hint.innerHTML = `<span class="inline-flex items-center gap-1.5">👇 ${escHtml(t("Tap any glowing flowchart box to place:", "點選下方發光流程圖方格："))} ${sel ? sel.badgeHtml() : ""} ${sel ? escHtml(t(sel.en, sel.bi)) : ""}</span><button onclick="selectFlowChip('${selectedFlowChip}')" class="px-2 py-0.5 rounded bg-white/20 text-[11px]">✕</button>`;
+        } else {
+          hint.classList.add("hidden");
+        }
+      }
+
+      if (!remaining.length) {
+        bank.innerHTML = `<div class="text-xs font-bold text-emerald-700">✓ ${escHtml(t("All 4 chips placed! Tap 'Check My Flowchart' below.", "已放置所有 4 張詞卡！請按下方「檢查流程圖」。"))}</div>`;
+        return;
+      }
+      bank.innerHTML = remaining.map(c => `
+        <button draggable="true"
+                ondragstart="handleDragStart(event,'${c.id}')"
+                onclick="selectFlowChip('${c.id}')"
+                class="drag-chip touch-btn px-3 py-2 rounded-xl border-2 text-xs font-bold inline-flex items-center gap-2 ${selectedFlowChip === c.id ? 'bg-indigo-600 text-white border-indigo-800 ring-2 ring-indigo-300 shadow-sm' : 'bg-white text-slate-800 border-indigo-200 hover:bg-indigo-50'}">
+          ${c.badgeHtml()}
+          <span>${escHtml(t(c.en, c.bi))}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderFlowchartSlots() {
+      [1, 2, 3, 4].forEach(slotNum => {
+        const el = document.getElementById(`flowSlot${slotNum}`);
+        if (!el) return;
+        const cid = flowSlots[slotNum];
+        const chip = FLOW_CHIPS.find(c => c.id === cid);
+        if (chip) {
+          el.innerHTML = `<span class="inline-flex flex-wrap items-center justify-center gap-1.5">${chip.badgeHtml()}<span>${escHtml(t(chip.en, chip.bi))}</span><span class="text-indigo-400 text-[11px]">✕</span></span>`;
+          el.className = "drop-slot rounded-xl border-2 border-indigo-500 bg-indigo-50 p-3 text-center text-xs font-extrabold text-indigo-950 cursor-pointer flex items-center justify-center";
+        } else {
+          const pulse = selectedFlowChip ? "slot-pulse bg-indigo-50/60" : "bg-white";
+          el.textContent = t(`Drop / Tap Slot ${slotNum}`, `拖放／點選空格 ${slotNum}`);
+          el.className = `drop-slot rounded-xl border-2 border-dashed border-slate-300 ${pulse} p-3 text-center text-xs font-bold text-slate-400 cursor-pointer flex items-center justify-center`;
+        }
+      });
+    }
+
+    function handleDragStart(e, chipId) { e.dataTransfer.setData("text/plain", chipId); selectedFlowChip = chipId; }
+    function handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add("drag-over"); }
+    function handleDragLeave(e) { e.currentTarget.classList.remove("drag-over"); }
+    function handleDrop(e, slotNum) {
+      e.preventDefault();
+      e.currentTarget.classList.remove("drag-over");
+      const cid = e.dataTransfer.getData("text/plain") || selectedFlowChip;
+      if (cid) placeChipInSlot(cid, slotNum);
+    }
+    function selectFlowChip(chipId) { selectedFlowChip = (selectedFlowChip === chipId ? null : chipId); renderFlowchartBank(); renderFlowchartSlots(); }
+    function handleSlotTap(slotNum) {
+      if (selectedFlowChip) placeChipInSlot(selectedFlowChip, slotNum);
+      else if (flowSlots[slotNum]) { flowSlots[slotNum] = ""; renderFlowchartBank(); renderFlowchartSlots(); }
+    }
+    function placeChipInSlot(chipId, slotNum) {
+      Object.keys(flowSlots).forEach(k => { if (flowSlots[k] === chipId) flowSlots[k] = ""; });
+      flowSlots[slotNum] = chipId;
+      selectedFlowChip = null;
+      renderFlowchartBank();
+      renderFlowchartSlots();
+    }
+    function resetFlowchart() {
+      flowSlots = { 1: "", 2: "", 3: "", 4: "" };
+      selectedFlowChip = null;
+      document.getElementById("flowchartFeedback").classList.add("hidden");
+      document.getElementById("downloadFlowchartBtn").classList.add("hidden");
+      document.getElementById("flowchartPreviewWrap").classList.add("hidden");
+      renderFlowchartBank();
+      renderFlowchartSlots();
+    }
+
+    async function checkFlowchart() {
+      const fb = document.getElementById("flowchartFeedback");
+      const dlBtn = document.getElementById("downloadFlowchartBtn");
+      const prevWrap = document.getElementById("flowchartPreviewWrap");
+      const normalOk = flowSlots[1] === "fc1" && flowSlots[2] === "fc2" && flowSlots[3] === "fc3" && flowSlots[4] === "fc4";
+      const swappedOk = flowSlots[1] === "fc3" && flowSlots[2] === "fc4" && flowSlots[3] === "fc1" && flowSlots[4] === "fc2";
+      fb.classList.remove("hidden");
+      if (normalOk || swappedOk) {
+        fb.className = "mt-4 rounded-xl p-3.5 text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300";
+        fb.textContent = t("🎉 Perfect! Your Natural Indicator flowchart is 100% scientifically accurate! You can now save it as a PNG.", "🎉 完全正確！你的天然指示劑流程圖非常準確，現在可以下載 PNG 溫習卡！");
+        dlBtn.classList.remove("hidden");
+        const dataUrl = renderFlowchartCanvas();
+        const prevImg = document.getElementById("flowchartPreviewImg");
+        if (prevImg && prevWrap) {
+          prevImg.src = dataUrl;
+          prevWrap.classList.remove("hidden");
+        }
+        const existing = getMyGroupData() || {};
+        await writePath(`${student.className}/groups/${student.groupId}`, { ...existing, flowchartDone: true, flowchartSlots: { ...flowSlots } });
+        syncStudentControls();
+      } else {
+        fb.className = "mt-4 rounded-xl p-3.5 text-sm font-bold bg-amber-100 text-amber-950 border border-amber-300";
+        fb.textContent = t("Almost there! Make sure each Observation matches its correct Conclusion below it (Different colours → Good Indicator; No change → Not a Good Indicator).", "差一點點！請確認每條分支的觀察與結論配對正確（不同顏色 → 好的指示劑；沒有變色 → 不是好指示劑）。");
+        dlBtn.classList.add("hidden");
+        if (prevWrap) prevWrap.classList.add("hidden");
+      }
+    }
+
+    function drawRoundedRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, w, h, r);
+      } else {
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+    }
+
+    function drawColorDot(ctx, cx, cy, r, fill, stroke = "#ffffff") {
+      ctx.beginPath();
+      ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = fill;
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    }
+
+    function renderFlowchartCanvas() {
+      const canvas = document.getElementById("flowchartCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Header
+      ctx.fillStyle = "#312e81";
+      ctx.fillRect(0, 0, canvas.width, 84);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 28px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("F.2 Science Revision Card — Natural Acid–Alkali Indicators", canvas.width / 2, 42);
+      ctx.font = "16px sans-serif";
+      ctx.fillStyle = "#c7d2fe";
+      ctx.fillText(`${student.className} · Group ${student.groupId} · Class No. #${student.classNo}`, canvas.width / 2, 68);
+
+      function drawBox(x, y, w, h, title, sub, bg, border, textCol) {
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = border;
+        ctx.lineWidth = 3;
+        drawRoundedRectPath(ctx, x, y, w, h, 16);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = textCol;
+        ctx.font = "bold 20px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(title, x + w / 2, y + (sub ? 38 : h / 2 + 7));
+        if (sub) {
+          ctx.font = "16px sans-serif";
+          ctx.fillText(sub, x + w / 2, y + 66);
+        }
+      }
+      function drawArrow(x1, y1, x2, y2) {
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+      }
+
+      // Top node + 3 starting colour dots
+      drawBox(210, 112, 680, 96, "Test a colourful plant extract in ACID and in ALKALI", "Red Cabbage (Purple)  ·  Blueberry Skin (Purple-Blue)  ·  Carrot (Orange)", "#4338ca", "#312e81", "#ffffff");
+      drawColorDot(ctx, 290, 192, 10, "#9333ea");
+      drawColorDot(ctx, 540, 192, 10, "#4f46e5");
+      drawColorDot(ctx, 790, 192, 10, "#f97316");
+
+      drawArrow(400, 208, 290, 268);
+      drawArrow(700, 208, 810, 268);
+
+      // Left branch (Red/Pink ≠ Green/Blue-Green)
+      drawBox(60, 268, 460, 104, "Shows DIFFERENT colours", "Acid: Red / Pink   |   Alkali: Green / Blue-Green", "#ecfdf5", "#10b981", "#065f46");
+      drawColorDot(ctx, 195, 353, 10, "#ef4444");
+      ctx.fillStyle = "#065f46";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("≠", 290, 359);
+      drawColorDot(ctx, 385, 353, 10, "#10b981");
+
+      drawArrow(290, 372, 290, 430);
+      drawBox(60, 430, 460, 92, "✅ Good Natural Indicator", "Examples: Red Cabbage, Blueberry Skin", "#10b981", "#047857", "#ffffff");
+
+      // Right branch (Orange = Orange)
+      drawBox(580, 268, 460, 104, "Shows NO change (or SAME colour)", "Acid: Orange   |   Alkali: Orange", "#fff1f2", "#f43f5e", "#9f1239");
+      drawColorDot(ctx, 715, 353, 10, "#f97316");
+      ctx.fillStyle = "#9f1239";
+      ctx.font = "bold 18px sans-serif";
+      ctx.fillText("=", 810, 359);
+      drawColorDot(ctx, 905, 353, 10, "#f97316");
+
+      drawArrow(810, 372, 810, 430);
+      drawBox(580, 430, 460, 92, "❌ Not a Good Indicator", "Example: Carrot Extract (cannot tell acid & alkali apart)", "#f43f5e", "#be123c", "#ffffff");
+
+      // Footer
+      ctx.fillStyle = "#334155";
+      ctx.font = "bold 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("Key Takeaway: Not every colourful plant extract is a good indicator — it must show DIFFERENT colours in acid and alkali!", canvas.width / 2, 585);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function downloadFlowchartImage() {
+      const dataUrl = renderFlowchartCanvas();
+      const link = document.createElement("a");
+      link.download = `F2_Natural_Indicator_Flowchart_${student.className}_G${student.groupId}.png`;
+      link.href = dataUrl;
+      link.click();
+      showToast("📥 Revision Flowchart PNG downloaded!");
+    }
+
+    // ==================== MODULE G: EMBEDDED SOCRATIC AI COACH ====================
+    function openAiDrawer() {
+      document.getElementById("aiTutorDrawer").classList.remove("hidden");
+      renderAiStarters();
+      renderAiChatMessages();
+    }
+
+    function renderAiStarters() {
+      const box = document.getElementById("aiStarterChips");
+      if (!box) return;
+      box.innerHTML = AI_STARTERS.map(s => `
+        <button onclick="sendAiMessage('${s.en.replace(/'/g, "\\'")}')"
+                class="px-2.5 py-1 rounded-full bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200 text-[11px] font-semibold">
+          ${escHtml(t(s.en, s.bi))}
+        </button>
+      `).join("");
+    }
+
+    function buildStudentContextSummary() {
+      const gd = getMyGroupData() || {};
+      const r1 = gd.round1 ? `R1(Acid) RedCabbage=${gd.round1.obs?.X || "?"}, Blueberry=${gd.round1.obs?.Y || "?"}, Carrot=${gd.round1.obs?.Z || "?"} | R1 Reasoning: ${gd.round1.reasoning || "none"}` : "Round 1 not submitted yet";
+      const r2 = gd.round2 ? `R2(Alkali) RedCabbage=${gd.round2.obs?.X || "?"}, Blueberry=${gd.round2.obs?.Y || "?"}, Carrot=${gd.round2.obs?.Z || "?"} | Final: ${gd.round2.reasoning || "none"}` : "Round 2 not submitted yet";
+      return `F.2 Natural Indicator Lab (Acid & Alkali ONLY) | ${r1} || ${r2}`;
+    }
+
+    function copySocraticPrompt() {
+      const q = document.getElementById("aiChatInput")?.value.trim() || "Help us check our plant extract observations and conclusion.";
+      const prompt = `You are a Socratic F.2 Science teacher. Never give the final answer directly—guide us with 1–2 short, simple English questions. Focus ONLY on acid and alkali.\nOur lab data: ${buildStudentContextSummary()}\nOur question: ${q}`;
+      navigator.clipboard.writeText(prompt).then(() => showToast(t("📋 Socratic prompt copied!", "📋 已複製蘇格拉底提示詞！")));
+    }
+
+    function renderAiChatMessages() {
+      const box = document.getElementById("aiChatMessages");
+      if (!box) return;
+      const ctrl = getClassControl(student.className);
+      const gd = getMyGroupData() || {};
+      const chat = Array.isArray(gd.aiChat) ? gd.aiChat : Object.values(gd.aiChat || {});
+      const userTurns = chat.filter(m => m.role === "user").length;
+      const left = Math.max(0, ctrl.aiMaxTurns - userTurns);
+      document.getElementById("aiTurnCounter").textContent = `${left}/${ctrl.aiMaxTurns} left`;
+
+      const fb = document.getElementById("aiFallbackBar");
+      if (!ctrl.aiWorkerUrl) {
+        fb.classList.remove("hidden");
+        document.getElementById("aiFallbackMsg").textContent = t("AI Worker URL not set yet — use Copy Prompt!", "尚未設定 AI Worker 網址——請按「複製提示詞」！");
+      } else {
+        fb.classList.add("hidden");
+      }
+
+      if (!chat.length) {
+        box.innerHTML = `<div class="text-xs text-slate-500 bg-white rounded-xl p-3 border border-slate-200">🤖 ${escHtml(t("Hi! I can see your group's Red Cabbage, Blueberry Skin, and Carrot observations. Ask me a question and I'll guide you step by step!", "你好！我已讀取你們組的紫椰菜、藍莓皮及紅蘿蔔觀察。問我問題，我會一步步引導你們思考！"))}</div>`;
+        return;
+      }
+      box.innerHTML = chat.map(m => `
+        <div class="flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[85%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${m.role === 'user' ? 'bg-teal-600 text-white' : 'bg-white border border-slate-200 text-slate-800'}">
+            ${escHtml(m.content)}
+          </div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendAiMessage(prefillText) {
+      const ctrl = getClassControl(student.className);
+      const inp = document.getElementById("aiChatInput");
+      const text = (prefillText || inp.value).trim();
+      if (!text) return;
+
+      const now = Date.now();
+      if (now - aiLastSendTs < 8000) {
+        showToast(t("Please wait a few seconds before sending again.", "請稍等數秒再發送下一句。"));
+        return;
+      }
+
+      const gd = getMyGroupData() || {};
+      const chat = Array.isArray(gd.aiChat) ? [...gd.aiChat] : Object.values(gd.aiChat || {});
+      const userTurns = chat.filter(m => m.role === "user").length;
+      if (userTurns >= ctrl.aiMaxTurns) {
+        showToast(t("Group AI turn limit reached!", "本組 AI 對話次數已達上限！"));
+        return;
+      }
+
+      if (!ctrl.aiWorkerUrl) {
+        document.getElementById("aiFallbackBar").classList.remove("hidden");
+        showToast(t("Worker URL not configured — use Copy Prompt!", "尚未設定 Worker 網址，請使用「複製提示詞」！"));
+        return;
+      }
+
+      aiLastSendTs = now;
+      if (!prefillText) inp.value = "";
+      chat.push({ role: "user", content: text, ts: Date.now() });
+      await writePath(`${student.className}/groups/${student.groupId}/aiChat`, chat);
+
+      const sendBtn = document.getElementById("aiSendBtn");
+      sendBtn.disabled = true;
+      try {
+        const resp = await fetch(ctrl.aiWorkerUrl, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            lessonId: LESSON_ID,
+            className: student.className,
+            groupId: student.groupId,
+            passcode: ctrl.aiPasscode || "",
+            systemContext: "You are a Socratic F.2 Science tutor for a Natural Indicator experiment testing Red Cabbage, Blueberry Skin, and Carrot extracts in ACID and ALKALI only. Never mention pH 7 or any third category; focus strictly on acid and alkali. Ask 1-2 short guiding questions in simple English (with optional brief Traditional Chinese hint). Never give away the final answer directly.",
+            studentContext: buildStudentContextSummary(),
+            messages: chat.map(m => ({ role: m.role, content: m.content }))
+          })
+        });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        chat.push({ role: "assistant", content: data.reply || "What colours did you observe in acid compared with alkali?", ts: Date.now() });
+        await writePath(`${student.className}/groups/${student.groupId}/aiChat`, chat);
+      } catch (err) {
+        document.getElementById("aiFallbackBar").classList.remove("hidden");
+        document.getElementById("aiFallbackMsg").textContent = `AI Worker unavailable (${err.message}). Use Copy Prompt fallback!`;
+        showToast(`AI Coach error (${err.message}) — Copy Prompt available.`);
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    // ==================== TEACHER PANEL ====================
+    function openTeacherAuth() {
+      if (isTeacherView) return;
+      document.getElementById("teacherPwdInput").value = "";
+      document.getElementById("teacherPwdError").classList.add("hidden");
+      document.getElementById("teacherAuthModal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("teacherPwdInput").focus(), 100);
+    }
+
+    function verifyTeacherPwd() {
+      if (document.getElementById("teacherPwdInput").value === TEACHER_PWD) {
+        closeModal("teacherAuthModal");
+        closeModal("loginModal");
+        isTeacherView = true;
+        document.getElementById("studentPanel").classList.add("hidden");
+        document.getElementById("teacherPanel").classList.remove("hidden");
+        document.getElementById("pauseOverlay").classList.add("hidden");
+        document.getElementById("topAiBtn").classList.add("hidden");
+        autoFocusActiveClass();
+        renderTeacherPanel();
+      } else {
+        document.getElementById("teacherPwdError").classList.remove("hidden");
+      }
+    }
+
+    function exitTeacherPanel() {
+      isTeacherView = false;
+      document.getElementById("teacherPanel").classList.add("hidden");
+      document.getElementById("studentPanel").classList.remove("hidden");
+      syncStudentControls();
+    }
+
+    function autoFocusActiveClass() {
+      if (Object.keys(lessonData?.[teacherActiveClass]?.groups || {}).length > 0) return;
+      for (const cls of CLASSES) {
+        if (Object.keys(lessonData?.[cls]?.groups || {}).length > 0) {
+          teacherActiveClass = cls;
+          return;
+        }
+      }
+    }
+
+    function selectTeacherClass(cls) {
+      teacherActiveClass = cls;
+      renderTeacherPanel();
+    }
+
+    function renderTeacherPanel() {
+      const ctrl = getClassControl(teacherActiveClass);
+
+      // Class pills with live counts
+      document.getElementById("teacherClassPills").innerHTML = CLASSES.map(cls => {
+        const cCtrl = getClassControl(cls);
+        const gMap = lessonData?.[cls]?.groups || {};
+        const sub = Object.values(gMap).filter(g => g?.round1).length;
+        const active = cls === teacherActiveClass;
+        return `
+          <button onclick="selectTeacherClass('${cls}')"
+                  class="px-3 py-1.5 rounded-xl text-xs font-extrabold border ${active ? 'bg-indigo-600 border-indigo-400 text-white' : 'bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700'}">
+            ${cls} <span class="ml-1 px-1.5 py-0.5 rounded bg-black/25">${sub}/${cCtrl.groupCount}</span>
+          </button>
+        `;
+      }).join("");
+
+      document.getElementById("teacherGroupCountClassLabel").textContent = teacherActiveClass;
+      document.getElementById("teacherGroupCountSelect").value = String(ctrl.groupCount);
+      document.getElementById("matrixClassLabel").textContent = teacherActiveClass;
+
+      // Control button states
+      const styleToggle = (id, on, onText, offText, onCls) => {
+        const btn = document.getElementById(id);
+        btn.textContent = on ? onText : offText;
+        btn.className = `touch-btn rounded-xl p-2 text-xs font-extrabold border ${on ? onCls : 'border-slate-600 bg-slate-800 text-slate-300'}`;
+      };
+      styleToggle("ctrlPauseBtn", ctrl.paused, "▶️ Resume iPads", "⏸️ Pause iPads", "bg-amber-500 border-amber-400 text-slate-950");
+      styleToggle("ctrlStep2Btn", ctrl.step2Unlocked, "🔓 Step 2 OPEN", "🔒 Step 2 Wall", "bg-sky-600 border-sky-400 text-white");
+      styleToggle("ctrlStep3Btn", ctrl.step3Unlocked, "🔓 Step 3 OPEN", "🔒 Step 3 R2", "bg-emerald-600 border-emerald-400 text-white");
+      styleToggle("ctrlStep4Btn", ctrl.step4Unlocked, "🔓 Step 4 OPEN", "🔒 Step 4 Quiz", "bg-purple-600 border-purple-400 text-white");
+      styleToggle("ctrlStep5Btn", ctrl.step5Unlocked, "🔓 Step 5 OPEN", "🔒 Step 5 Flow", "bg-indigo-600 border-indigo-400 text-white");
+      styleToggle("ctrlAiBtn", ctrl.aiTutorUnlocked, "🤖 AI: OPEN", "🤖 AI: LOCKED", "bg-teal-500 border-teal-300 text-slate-950");
+      styleToggle("ctrlAnonBtn", ctrl.anonymousMode, "🎭 Anon: ON", "🎭 Anon: OFF", "bg-fuchsia-600 border-fuchsia-400 text-white");
+
+      // AI Config inputs (preserve focus if typing)
+      const urlInp = document.getElementById("aiWorkerUrlInput");
+      if (document.activeElement !== urlInp) urlInp.value = ctrl.aiWorkerUrl;
+      const passInp = document.getElementById("aiPasscodeInput");
+      if (document.activeElement !== passInp) passInp.value = ctrl.aiPasscode;
+      document.getElementById("aiMaxTurnsSelect").value = String(ctrl.aiMaxTurns);
+
+      renderSmartConflictDetector(ctrl);
+      renderTeacherMatrix(ctrl);
+      renderTeacherAiMonitor(ctrl);
+      renderTeacherQuizAnalytics();
+    }
+
+    async function updateClassGroupCount(val) {
+      await writePath(`${teacherActiveClass}/control/groupCount`, Number(val));
+      showToast(`${teacherActiveClass} set to ${val} groups.`);
+    }
+
+    async function toggleControlFlag(flag) {
+      const ctrl = getClassControl(teacherActiveClass);
+      await writePath(`${teacherActiveClass}/control/${flag}`, !ctrl[flag]);
+    }
+
+    async function toggleAnonymousMode() {
+      const ctrl = getClassControl(teacherActiveClass);
+      await writePath(`${teacherActiveClass}/control/anonymousMode`, !ctrl.anonymousMode);
+    }
+
+    async function setAllLocks(unlockAll) {
+      const ctrl = getClassControl(teacherActiveClass);
+      await writePath(`${teacherActiveClass}/control`, {
+        ...ctrl,
+        paused: false,
+        step1Unlocked: true,
+        step2Unlocked: unlockAll,
+        step3Unlocked: unlockAll,
+        step4Unlocked: unlockAll,
+        step5Unlocked: unlockAll
+      });
+      showToast(unlockAll ? "All 5 steps unlocked!" : "Reset to Step 1.");
+    }
+
+    async function pushFocusPrompt() {
+      await writePath(`${teacherActiveClass}/control/focusPrompt`, document.getElementById("teacherFocusInput").value.trim());
+      showToast("Focus prompt pushed!");
+    }
+
+    async function clearFocusPrompt() {
+      document.getElementById("teacherFocusInput").value = "";
+      await writePath(`${teacherActiveClass}/control/focusPrompt`, "");
+    }
+
+    async function saveAiConfig() {
+      const url = document.getElementById("aiWorkerUrlInput").value.trim();
+      const pass = document.getElementById("aiPasscodeInput").value.trim();
+      const maxT = Number(document.getElementById("aiMaxTurnsSelect").value) || 6;
+      const ctrl = getClassControl(teacherActiveClass);
+      if (url) localStorage.setItem("sci_ai_worker_url", url);
+      await writePath(`${teacherActiveClass}/control`, { ...ctrl, aiWorkerUrl: url, aiPasscode: pass, aiMaxTurns: maxT });
+      showToast("🤖 AI Coach config synced to all student iPads!");
+    }
+
+    async function testAiWorkerPing() {
+      const url = document.getElementById("aiWorkerUrlInput").value.trim();
+      const badge = document.getElementById("aiWorkerStatusBadge");
+      if (!url) { badge.className = "px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold"; badge.textContent = "URL Empty"; return; }
+      try {
+        const r = await fetch(url, { method: "OPTIONS" });
+        badge.className = "px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold";
+        badge.textContent = `Reachable (HTTP ${r.status})`;
+      } catch {
+        badge.className = "px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold";
+        badge.textContent = "Unreachable / CORS";
+      }
+    }
+
+    // ==================== SMART CONFLICT DETECTOR ====================
+    function detectConflicts(cls, ctrl) {
+      const gMap = lessonData?.[cls]?.groups || {};
+      const alerts = [];
+
+      EXTRACTS.forEach(ex => {
+        const obsMap = {};
+        const obsConcMap = {};
+        for (let g = 1; g <= ctrl.groupCount; g++) {
+          const r1 = gMap[g]?.round1;
+          if (!r1) continue;
+          const o = r1.obs?.[ex.key];
+          const c = r1.conc?.[ex.key];
+          if (o) {
+            obsMap[o] = obsMap[o] || [];
+            obsMap[o].push(getGroupDisplayName(g, ctrl.anonymousMode));
+          }
+          if (o && c) {
+            obsConcMap[o] = obsConcMap[o] || {};
+            obsConcMap[o][c] = obsConcMap[o][c] || [];
+            obsConcMap[o][c].push(getGroupDisplayName(g, ctrl.anonymousMode));
+          }
+        }
+        // 1. Experimental discrepancy across groups
+        const distinctObs = Object.keys(obsMap);
+        if (distinctObs.length > 1) {
+          alerts.push({
+            type: "obs",
+            title: `${ex.icon} ${ex.en}: Experimental Discrepancy (Round 1 Acid)`,
+            detail: distinctObs.map(k => `${OBS_OPTIONS.find(x => x.id === k)?.en || k}: ${obsMap[k].join(", ")}`).join(" | ")
+          });
+        }
+        // 2. Same observation, different conclusion
+        Object.entries(obsConcMap).forEach(([obsKey, cObj]) => {
+          const distinctConcs = Object.keys(cObj);
+          if (distinctConcs.length > 1) {
+            alerts.push({
+              type: "logic",
+              title: `${ex.icon} ${ex.en}: Same Acid Colour, Different Conclusions!`,
+              detail: distinctConcs.map(c => `${concReadableLabel(c)}: ${cObj[c].join(", ")}`).join(" vs. ")
+            });
+          }
+        });
+      });
+      return alerts;
+    }
+
+    function renderSmartConflictDetector(ctrl) {
+      const box = document.getElementById("conflictDetectorBox");
+      const alerts = detectConflicts(teacherActiveClass, ctrl);
+      if (!alerts.length) {
+        box.innerHTML = `<div class="col-span-full text-xs text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3 font-bold">✅ No conflicts detected yet for ${teacherActiveClass}.</div>`;
+        return;
+      }
+      box.innerHTML = alerts.map(a => `
+        <div class="rounded-xl p-3 border ${a.type === 'logic' ? 'bg-amber-50 border-amber-300 text-amber-950' : 'bg-rose-50 border-rose-300 text-rose-950'}">
+          <div class="text-xs font-extrabold mb-1">${escHtml(a.title)}</div>
+          <div class="text-[11px] leading-relaxed">${escHtml(a.detail)}</div>
+        </div>
+      `).join("");
+    }
+
+    function openComparisonModal() {
+      const ctrl = getClassControl(teacherActiveClass);
+      const gMap = lessonData?.[teacherActiveClass]?.groups || {};
+      document.getElementById("comparisonModalTitle").textContent = `📽️ Anonymous Comparison — ${teacherActiveClass}`;
+      let html = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">`;
+      let count = 0;
+      for (let g = 1; g <= ctrl.groupCount; g++) {
+        const gd = gMap[g];
+        if (!gd?.round1) continue;
+        count++;
+        html += `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2">
+            <div class="font-extrabold text-sm text-indigo-900">${escHtml(getGroupDisplayName(g, true))}</div>
+            <div class="space-y-1 text-xs">
+              ${EXTRACTS.map(ex => `<div class="flex flex-wrap items-center gap-1"><strong>${ex.icon} ${ex.en}:</strong> ${obsBadgeHtml(gd.round1.obs?.[ex.key], ex.key)} → ${concBadgeHtml(gd.round1.conc?.[ex.key])}</div>`).join("")}
+            </div>
+            <div class="text-xs bg-white rounded-xl p-2.5 border border-slate-200 text-slate-700">${formatReasoningLinesHtml(gd.round1.reasoning)}</div>
+          </div>
+        `;
+      }
+      html += `</div>`;
+      if (!count) html = `<div class="text-sm text-slate-500 text-center py-8">No groups have submitted Round 1 yet.</div>`;
+      document.getElementById("comparisonModalBody").innerHTML = html;
+      document.getElementById("comparisonModal").classList.remove("hidden");
+    }
+
+    // ==================== TEACHER MATRIX & AI MONITOR ====================
+    function renderTeacherMatrix(ctrl) {
+      const tbody = document.getElementById("teacherMatrixBody");
+      const gMap = lessonData?.[teacherActiveClass]?.groups || {};
+      const prMap = lessonData?.[teacherActiveClass]?.peerReviews || {};
+      let rows = "";
+      for (let g = 1; g <= ctrl.groupCount; g++) {
+        const gd = gMap[g] || {};
+        const pr = prMap[g] || {};
+        const r1Html = gd.round1
+          ? EXTRACTS.map(ex => `<div class="mb-1 flex flex-wrap items-center gap-1"><strong>${ex.icon} ${ex.key}:</strong> ${obsBadgeHtml(gd.round1.obs?.[ex.key], ex.key)} ${concBadgeHtml(gd.round1.conc?.[ex.key])}</div>`).join("")
+          : `<span class="text-slate-400">Pending</span>`;
+        const r2Html = gd.round2
+          ? EXTRACTS.map(ex => `<div class="mb-1 flex flex-wrap items-center gap-1"><strong>${ex.icon} ${ex.key}:</strong> ${obsBadgeHtml(gd.round2.obs?.[ex.key], ex.key)} ${concBadgeHtml(gd.round2.conc?.[ex.key])}</div>`).join("")
+          : `<span class="text-slate-400">Pending</span>`;
+        const peerHtml = gd.round1
+          ? `👍 ${pr.likes || 0}<br><span class="text-emerald-700 font-bold">✅ ${pr.matchYes || 0}</span> / <span class="text-rose-700 font-bold">⚠️ ${pr.matchNo || 0}</span>`
+          : "—";
+        const growthHtml = `${gd.round2 ? (gd.growthMode === "revise" ? "🔄 Revised" : "✅ Confirmed") : "—"}<br>${gd.flowchartDone ? "🏆 Flowchart OK" : ""}`;
+
+        rows += `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2.5 font-extrabold text-slate-900 whitespace-nowrap">${escHtml(getGroupDisplayName(g, ctrl.anonymousMode))}</td>
+            <td class="p-2.5">${r1Html}</td>
+            <td class="p-2.5 whitespace-nowrap">${peerHtml}</td>
+            <td class="p-2.5">${r2Html}</td>
+            <td class="p-2.5 whitespace-nowrap">${growthHtml}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = rows;
+    }
+
+    function renderTeacherAiMonitor(ctrl) {
+      const grid = document.getElementById("teacherAiMonitorGrid");
+      const gMap = lessonData?.[teacherActiveClass]?.groups || {};
+      const items = [];
+      for (let g = 1; g <= ctrl.groupCount; g++) {
+        const chat = Array.isArray(gMap[g]?.aiChat) ? gMap[g].aiChat : Object.values(gMap[g]?.aiChat || {});
+        if (!chat.length) continue;
+        const turns = chat.filter(m => m.role === "user").length;
+        const lastU = [...chat].reverse().find(m => m.role === "user");
+        items.push(`
+          <div class="rounded-xl border border-teal-200 bg-teal-50/40 p-2.5 text-xs">
+            <div class="flex items-center justify-between font-bold text-teal-900 mb-1">
+              <span>${escHtml(getGroupDisplayName(g, ctrl.anonymousMode))}</span>
+              <span class="px-1.5 py-0.5 rounded bg-teal-100">${turns}/${ctrl.aiMaxTurns} turns</span>
+            </div>
+            <div class="text-slate-700 truncate mb-1.5">Q: ${escHtml(lastU?.content || "")}</div>
+            <button onclick="projectAiThread(${g})" class="text-[11px] font-bold text-indigo-700 hover:underline">📽️ Project Q&amp;A</button>
+          </div>
+        `);
+      }
+      grid.innerHTML = items.length ? items.join("") : `<div class="text-xs text-slate-400 col-span-full">No AI Coach conversations yet for ${teacherActiveClass}.</div>`;
+    }
+
+    function projectAiThread(g) {
+      const ctrl = getClassControl(teacherActiveClass);
+      const chat = Array.isArray(lessonData?.[teacherActiveClass]?.groups?.[g]?.aiChat) ? lessonData[teacherActiveClass].groups[g].aiChat : [];
+      document.getElementById("comparisonModalTitle").textContent = `🤖 Socratic AI Q&A — ${getGroupDisplayName(g, ctrl.anonymousMode)}`;
+      document.getElementById("comparisonModalBody").innerHTML = chat.map(m => `
+        <div class="p-3 rounded-xl border ${m.role === 'user' ? 'bg-teal-50 border-teal-200' : 'bg-slate-50 border-slate-200'} text-sm">
+          <div class="text-xs font-extrabold mb-1 ${m.role === 'user' ? 'text-teal-800' : 'text-indigo-800'}">${m.role === 'user' ? 'Student Group' : 'Socratic AI Coach'}</div>
+          <div>${escHtml(m.content)}</div>
+        </div>
+      `).join("");
+      document.getElementById("comparisonModal").classList.remove("hidden");
+    }
+
+    // ==================== TEACHER QUIZ ANALYTICS ====================
+    function renderTeacherQuizAnalytics() {
+      const qMap = lessonData?.[teacherActiveClass]?.quizzes || {};
+      const entries = Object.values(qMap);
+      document.getElementById("quizSummaryStats").textContent = `${entries.length} submissions`;
+
+      const roster = document.getElementById("teacherQuizRoster");
+      roster.innerHTML = entries.length
+        ? entries.sort((a, b) => Number(a.classNo) - Number(b.classNo)).map(e => `
+            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-100">
+              <span class="font-bold">#${escHtml(e.classNo)} (G${escHtml(e.groupId)})</span>
+              <span class="font-extrabold ${e.score >= 3 ? 'text-emerald-700' : (e.score >= 2 ? 'text-amber-700' : 'text-rose-700')}">${e.score}/${e.total}</span>
+            </div>
+          `).join("")
+        : `<div class="text-slate-400 text-center py-8">No quiz submissions yet.</div>`;
+
+      const accuracies = QUIZ_QUESTIONS.map((q, idx) => {
+        if (!entries.length) return 0;
+        const ok = entries.filter(e => e.answers?.[idx] === q.ans).length;
+        return Math.round((ok / entries.length) * 100);
+      });
+      const colors = accuracies.map(p => p >= 75 ? "#10b981" : (p >= 50 ? "#f59e0b" : "#f43f5e"));
+
+      const ctx = document.getElementById("teacherQuizChart");
+      if (quizChartInstance) quizChartInstance.destroy();
+      quizChartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+          labels: ["Q1 (Both Acid & Alkali)", "Q2 (Colours)", "Q3 (Carrot Trap)", "Q4 (Same Colour Trap)"],
+          datasets: [{ label: "Accuracy (%)", data: accuracies, backgroundColor: colors, borderRadius: 8 }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 100 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    // ==================== DEMO AUTO-FILL, CLEAR & CSV ====================
+    async function autoFillMissingGroups() {
+      const ctrl = getClassControl(teacherActiveClass);
+      const gMap = lessonData?.[teacherActiveClass]?.groups || {};
+      const samples = [
+        { obs: { X: "red_pink", Y: "red_pink", Z: "no_change" }, conc: { X: "unsure", Y: "unsure", Z: "unsure" }, slots: { 1: "r1_chg", 2: "r1_unsure", 3: "r1_chg", 4: "r1_unsure", 5: "r1_nochg", 6: "r1_unsure" } },
+        { obs: { X: "red_pink", Y: "red_pink", Z: "no_change" }, conc: { X: "good", Y: "good", Z: "not_good" }, slots: { 1: "r1_chg", 2: "r1_good", 3: "r1_chg", 4: "r1_good", 5: "r1_nochg", 6: "r1_bad" } },
+        { obs: { X: "red_pink", Y: "no_change", Z: "no_change" }, conc: { X: "good", Y: "not_good", Z: "not_good" }, slots: { 1: "r1_chg", 2: "r1_good", 3: "r1_nochg", 4: "r1_bad", 5: "r1_nochg", 6: "r1_bad" } }
+      ];
+      let filled = 0;
+      for (let g = 1; g <= ctrl.groupCount; g++) {
+        if (gMap[g]?.round1) continue;
+        const s = samples[(g - 1) % samples.length];
+        const reasoning = EXTRACTS.map((ex, i) => {
+          const oTxt = R1_CHIPS.find(c => c.id === s.slots[i * 2 + 1])?.en;
+          const cTxt = R1_CHIPS.find(c => c.id === s.slots[i * 2 + 2])?.en;
+          return `${ex.en} ${oTxt}, so ${cTxt}.`;
+        }).join("\n");
+        await writePath(`${teacherActiveClass}/groups/${g}`, {
+          round1: { obs: s.obs, conc: s.conc, slots: s.slots, reasoning, ts: Date.now() }
+        });
+        filled++;
+      }
+      showToast(`⚡ Auto-filled ${filled} missing groups in ${teacherActiveClass}.`);
+    }
+
+    async function clearClassData() {
+      if (!confirm(`Clear all student data for ${teacherActiveClass}? (Group count & AI Worker URL will be preserved.)`)) return;
+      if (!confirm(`Confirm again: permanently clear ${teacherActiveClass} submissions?`)) return;
+      const ctrl = getClassControl(teacherActiveClass);
+      await writePath(`${teacherActiveClass}`, {
+        control: {
+          groupCount: ctrl.groupCount,
+          aiWorkerUrl: ctrl.aiWorkerUrl,
+          aiPasscode: ctrl.aiPasscode,
+          aiMaxTurns: ctrl.aiMaxTurns,
+          paused: false,
+          step1Unlocked: true,
+          step2Unlocked: false,
+          step3Unlocked: false,
+          step4Unlocked: false,
+          step5Unlocked: false,
+          anonymousMode: false,
+          aiTutorUnlocked: false,
+          focusPrompt: ""
+        }
+      });
+      showToast(`🗑️ Cleared ${teacherActiveClass} data (kept ${ctrl.groupCount} groups & AI URL).`);
+    }
+
+    function exportClassCSV() {
+      const ctrl = getClassControl(teacherActiveClass);
+      const gMap = lessonData?.[teacherActiveClass]?.groups || {};
+      const qMap = lessonData?.[teacherActiveClass]?.quizzes || {};
+      let csv = "Type,Class,ID,R1_RedCabbage_Acid,R1_Blueberry_Acid,R1_Carrot_Acid,R2_RedCabbage_Alkali,R2_Blueberry_Alkali,R2_Carrot_Alkali,GrowthMode,AI_Turns,QuizScore\n";
+      for (let g = 1; g <= ctrl.groupCount; g++) {
+        const gd = gMap[g] || {};
+        const aiTurns = (Array.isArray(gd.aiChat) ? gd.aiChat : []).filter(m => m.role === "user").length;
+        csv += `Group,${teacherActiveClass},Group ${g},${gd.round1?.obs?.X || ""},${gd.round1?.obs?.Y || ""},${gd.round1?.obs?.Z || ""},${gd.round2?.obs?.X || ""},${gd.round2?.obs?.Y || ""},${gd.round2?.obs?.Z || ""},${gd.growthMode || ""},${aiTurns},\n`;
+      }
+      Object.values(qMap).forEach(q => {
+        csv += `Quiz,${teacherActiveClass},#${q.classNo} (G${q.groupId}),,,,,,,,,${q.score}/${q.total}\n`;
+      });
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = `F2_Natural_Indicator_${teacherActiveClass}.csv`;
+      link.click();
+    }
+
+    // ==================== BOOT ====================
+    window.addEventListener("DOMContentLoaded", () => {
+      applyLanguage();
+      refreshLoginGroupOptions();
+      if (student.classNo) {
+        updateStudentIdentityBadge();
+        closeModal("loginModal");
+      }
+      initFirebaseWithProbe();
+    });
+  </script>
+</body>
+</html>
